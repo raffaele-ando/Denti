@@ -583,3 +583,38 @@ l'image*, 1964: la didascalia come *ancrage*).
 Dove non c'è né un diagramma né una fotografia utilizzabile, resta la scheda di
 scatto (`shotcard`), che dichiara il formato e il soggetto da produrre. È una
 decisione visibile, non un buco.
+
+## I segni della scrittura generata
+
+Le pagine di Wikipedia «Signs of AI writing» e «Identificare l'uso di IA»
+descrivono le forme che tradiscono un testo prodotto da un modello
+linguistico. Il punto di partenza di entrambe è la regressione verso la
+media: il modello sceglie la formulazione più probabile, e la formulazione
+più probabile è generica. Ne derivano segni riconoscibili, che in questo
+sito sono stati cercati e tolti:
+
+- **importanza gonfiata e lessico promozionale**: «fondamentale»,
+  «all'avanguardia», «eccellenza», «a 360 gradi», «percorso», «su misura»;
+- **parallelismi negativi**: «non è X, è Y», «non solo… ma anche»,
+  «niente X, niente Y: solo Z». Correggono un malinteso che il lettore non ha;
+- **code participiali** che aggiungono un significato vago: «…, garantendo»,
+  «…, offrendo»;
+- **evitare la copula**: «si avvale di», «dispone di», «funge da» al posto
+  di «è» e «ha»;
+- **terne decorative** di astratti e **falsi intervalli** («dalla seduta di
+  igiene alla riabilitazione su impianti»);
+- **attribuzioni vaghe e frequenze inventate**: «molti pazienti», «la domanda
+  più frequente»;
+- **grassetto diffuso** e liste con l'etichetta in grassetto in ogni riga;
+- **chiuse a slogan e titoli aforisma**: «Nessuna sorpresa: è metà del
+  lavoro», «Il corpo reagisce prima che tu possa decidere».
+
+Entrambe le pagine avvertono che sostituire le parole sospette con
+sinonimi non serve: il difetto è il contenuto generico, e la correzione è
+mettere al suo posto un fatto verificabile. Per questo ogni frase del sito è
+stata confrontata con il sito attuale dello studio (vedi
+`docs/09-da-confermare-con-lo-studio.md`), e quello che non aveva una fonte è
+stato tolto.
+
+Le regole F17-F22 di `build/check_copy.py` cercano automaticamente le forme
+più riconoscibili in tutto il testo visibile, recensioni escluse.

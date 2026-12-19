@@ -145,12 +145,12 @@ def render():
                      ("Otturazione media", "130"), ("Impianto dentale", "770")])
     pilastri = (
         _pilastro(
-            '<img src="assets/img/studio/sedazione.webp" width="438" height="540" loading="lazy" '
-            'alt="L\'apparecchio per la sedazione cosciente inalatoria dello studio, con le bombole di ossigeno e protossido">',
-            "Le cure si possono fare in sedazione",
-            "Inalatoria, endovenosa o con la comunicazione ipnotica. Il Dott. Piccardo ha un master "
-            "di secondo livello in sedazione ed emergenze all&rsquo;Università di Padova.",
-            "trattamenti/paura-del-dentista.html", "Come funziona la sedazione")
+            '<img src="assets/img/studio/laboratorio.webp" width="454" height="303" loading="lazy" '
+            'alt="Il banco del laboratorio odontotecnico interno allo studio">',
+            "Il laboratorio odontotecnico è in studio",
+            "Alcune protesi si realizzano e si riparano qui, con il paziente presente. Il Dott. Piccardo "
+            "è anche odontotecnico.",
+            "studio.html#laboratorio", "Il laboratorio")
         + _pilastro(
             f'<div class="feat__tariffa" aria-hidden="true">{estratto}<div class="feat__more">e altre 32 voci</div></div>',
             "Trentasei prestazioni con il prezzo pubblicato",
@@ -160,9 +160,9 @@ def render():
         + _pilastro(
             '<img src="assets/img/studio/sala-raggi-ampia.webp" width="720" height="362" loading="lazy" '
             'alt="La sala raggi dello studio con la TAC Cone Beam e l\'ortopantomografo">',
-            "TAC e laboratorio nello stesso studio",
-            "La TAC tridimensionale si fa in sede, e le corone in zirconia si fresano nel laboratorio "
-            "odontotecnico interno.",
+            "Radiografie e TAC si fanno in sede",
+            "La sala raggi ha l'ortopantomografo digitale e la TAC Cone Beam 3D: per gli esami non "
+            "serve andare in un centro esterno.",
             "studio.html", "Com&rsquo;è fatto lo studio")
     )
     out += f'''

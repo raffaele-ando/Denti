@@ -1517,3 +1517,13 @@ body.hero-scuro .header:not(.is-stuck) .burger span::after { background: #FFFDF9
 .numlist li { counter-increment: n; display: grid; grid-template-columns: 2rem 1fr; gap: .8rem; align-items: baseline; color: var(--ink-2, var(--ink)); }
 .numlist li::before { content: counter(n); width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center;
   background: var(--brand-050); color: var(--brand-700); font-weight: 700; font-size: var(--fs-xs); }
+.pagehero .dg-box { padding: 1rem; } .pagehero .dg-box svg { width: 100%; max-width: none; height: auto; }
+
+@media (max-width: 620px) {
+  .tcard--foto { flex-direction: row; align-items: stretch; }
+  .tcard--foto .tcard__img { flex: 0 0 6.5rem; aspect-ratio: auto; }
+  .tcard--foto .tcard__body { padding: 1rem 1.1rem; }
+  .tcard--foto h3 { font-size: 1.12rem; }
+  .tcard--foto p { font-size: .9rem; }
+  .feat__media { aspect-ratio: 16 / 9; }
+}

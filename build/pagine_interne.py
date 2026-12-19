@@ -39,6 +39,16 @@ HERO_FOTO = {
 }
 
 
+# Un video dello studio per ciascun trattamento, dove esiste (build/video.py).
+VIDEO_TRATT = {
+    "paura-del-dentista": "6IY12oWzoFI", "implantologia": "E4OJmZhOll8",
+    "invisalign-ortodonzia": "j6FthrMnQho", "estetica-del-sorriso": "o0LtoWjgxyo",
+    "protesi-e-corone": "EBKEXe6bLp8", "cure-conservative": "WlLaTdyVj3w",
+    "chirurgia-orale": "I5IIqaLtkd4", "igiene-e-prevenzione": "wP_aYQtVPYM",
+    "bambini": "vuXhQMA6HXM",
+}
+
+
 # ══════════════════════════════════════════════════ PAGINA TRATTAMENTO
 def trattamento(t):
     d = 1
@@ -155,6 +165,16 @@ def trattamento(t):
         passi = "".join(f'<div class="step"><div><h4>{a}</h4><p>{b}</p></div></div>' for a, b in t["steps"])
         out += f'<section class="section bg-paper2"><div class="wrap"><div class="steps steps--row" data-reveal>{passi}</div></div></section>'
 
+    # ── video dello studio
+    if slug in VIDEO_TRATT:
+        out += f'''
+<section class="section-sm">
+  <div class="wrap" style="max-width:52rem">
+    <span class="eyebrow" data-reveal>Video</span>
+    <div class="mt-6">{video(d, VIDEO_TRATT[slug], grande=True)}</div>
+  </div>
+</section>'''
+
     # ── fa per te?
     si = "".join(f'<li>{x}</li>' for x in t["fit_yes"])
     no = "".join(f'<li>{x}</li>' for x in t["fit_no"])
@@ -162,7 +182,7 @@ def trattamento(t):
 <section class="section">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow">Onestamente</span>
+      <span class="eyebrow">Indicazioni</span>
       <h2 class="mt-4">{t['fit_titolo']}</h2>
     </div>
     <div class="fit" data-reveal>
@@ -187,7 +207,7 @@ def trattamento(t):
 <section class="section bg-tint">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow">Le prove</span>
+      <span class="eyebrow">In studio</span>
       <h2 class="mt-4">{t.get('prove_h2', 'Come è organizzato questo trattamento')}</h2>
     </div>
     <div class="grid g3" data-stagger="90">{prove}</div>
@@ -321,13 +341,13 @@ STUDIO_SEZIONI = [
          <p>La TAC mostra quantità e qualità dell'osso prima di un impianto o di un innesto, e il dentista
          la guarda con te per scegliere la terapia. I sistemi sono tutti digitali, con una dose di
          radiazioni ridotta di oltre l'80%.</p>""",
-         dati=[("TAC 3D", "Cone Beam"), ("−80%", "dose di radiazioni"), ("0", "centri radiologici esterni")],
+         dati=[("TAC 3D", "Cone Beam"), ("−80%", "dose di radiazioni"), ("Digitali", "tutti gli apparecchi")],
          foto=("sala-raggi-ampia", "La sala raggi dello studio, con la TAC Cone Beam e l'ortopantomografo",
                "La sala raggi.", 720, 362)),
     dict(id="zone-operative", occhiello="Zone operative", titolo="Tre poltrone operative",
          testo="""<p>Lo studio ha tre zone operative, ciascuna con il suo riunito. Il gruppo di continuità
          e la sala macchine, descritti più sotto, servono tutte e tre.</p>""",
-         dati=[("3", "zone operative")],
+         dati=[],
          foto=("zona-operativa", "Una delle tre zone operative, con il riunito e il monitor",
                "Una delle tre zone operative.", 456, 356)),
     dict(id="sterilizzazione", occhiello="Sterilizzazione", titolo="Come vengono sterilizzati gli strumenti",
@@ -430,7 +450,7 @@ def studio():
       <span class="eyebrow">{s['occhiello']}</span>
       <h2 class="mt-4">{s['titolo']}</h2>
       <div class="prose mt-6">{s['testo']}</div>
-      <dl class="keyfacts mt-8" style="grid-template-columns:repeat({len(s['dati'])},1fr)">{dati}</dl>
+      {f'<dl class="keyfacts mt-8" style="grid-template-columns:repeat({len(s["dati"])},1fr)">{dati}</dl>' if s['dati'] else ''}
     </div>
     {media}
     {dia}
