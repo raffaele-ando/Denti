@@ -5,6 +5,7 @@ from content import (STUDIO as S, TARIFFARIO, CONVENZIONI, TEAM, TEAM_BY_SLUG,
                      RECENSIONI, TEMI_RECENSIONI)
 from trattamenti import TRATTAMENTI, TRATT_BY_SLUG
 from ui import ico, diagramma, stelle, barre_temi
+from illustrazioni import sequenza
 from shell import (head, header, footer, cta_finale, media_slot, breadcrumb,
                    rel, wa_link, orari_lista, rating_badge, foto, video)
 from componenti import (blocco_recensioni, blocco_convenzioni, mappa,
@@ -144,21 +145,17 @@ def trattamento(t):
   </div>
 </section>'''
 
-    # ── diagramma
+    # ── sequenza illustrata: disegno, titolo e testo per ogni passo
     if t.get("diagramma"):
-        passi = "".join(f'<div class="step"><div><h4>{a}</h4><p>{b}</p></div></div>' for a, b in t["steps"])
         out += f'''
-<section class="section sec--1 bg-paper2">
+<section class="section bg-paper2">
   <div class="wrap">
     <div class="section-head" data-reveal>
       <span class="eyebrow">Come funziona</span>
       <h2 class="mt-4">{t['diagramma_titolo']}</h2>
       <p class="lead">{t['diagramma_sub']}</p>
     </div>
-    <div data-reveal class="mb-8" style="background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:clamp(1rem,3vw,2rem)">
-      {diagramma(t['diagramma'])}
-    </div>
-    <div class="steps steps--row" data-reveal>{passi}</div>
+    {sequenza(t['diagramma'], t['steps'], t['diagramma_titolo'])}
   </div>
 </section>'''
     elif t["steps"]:
@@ -835,7 +832,7 @@ def contatti():
 <section class="section-sm">
   <div class="wrap" style="max-width:52rem">
     <h2 class="mb-6" data-reveal>Orari</h2>
-    <div class="dg-box" data-reveal>{diagramma('orari')}</div>
+    <div data-reveal>{orari_lista()}</div>
   </div>
 </section>
 '''
