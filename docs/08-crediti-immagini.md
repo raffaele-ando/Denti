@@ -68,5 +68,5 @@ fotogramma della stessa scena.
 ## Caratteri delle proposte
 
 In `assets/fonts/p/`, da Google Fonts, tutti con licenza SIL Open Font
-License 1.1: Instrument Serif, Hanken Grotesk, Archivo, IBM Plex Mono,
-Bricolage Grotesque. Sono serviti dal sito, senza richieste a Google.
+License 1.1: Instrument Serif, Hanken Grotesk, IBM Plex Sans, IBM Plex Mono,
+Bodoni Moda, Jost. Sono serviti dal sito, senza richieste a Google.

@@ -11,7 +11,7 @@ const liscio = t => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // ── la vite: superficie r(θ, y) con un filetto elicoidale ──────────────────
-function geometriaVite() {
+export function geometriaVite() {
   const H = 11, PASSO = .8, R = 1.95, PROF = .42;    // millimetri
   const NT = 220, NY = 420;
   const pos = [], uv = [], idx = [];
@@ -45,14 +45,14 @@ function geometriaVite() {
 }
 
 // ── il moncone: profilo tornito ────────────────────────────────────────────
-function geometriaMoncone() {
+export function geometriaMoncone() {
   const p = [[0, 0], [1.55, 0], [1.62, .15], [1.62, .9], [1.9, 1.25], [2.05, 1.7], [2.0, 1.95],
              [1.55, 2.2], [1.4, 4.6], [1.3, 4.9], [1.05, 5.05], [0, 5.05]];
   return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 128);
 }
 
 // ── la corona: sfera deformata in un molare con quattro cuspidi ────────────
-function geometriaCorona() {
+export function geometriaCorona() {
   const g = new THREE.SphereGeometry(1, 220, 160);
   const p = g.attributes.position, v = new THREE.Vector3();
   const cuspidi = [[.42, .38], [-.42, .38], [.42, -.4], [-.42, -.4]];
