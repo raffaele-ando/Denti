@@ -1,60 +1,91 @@
 # -*- coding: utf-8 -*-
 """Proposte di direzione per la home, da mostrare allo studio.
 
-Ogni proposta è una home completa con i contenuti veri, in `site/proposte/`.
-La proposta A è la home pubblicata (`index.html`). Le pagine delle proposte
-non vanno nei motori di ricerca (noindex) e non entrano nella sitemap.
+Ogni proposta è un sistema visivo a sé: caratteri, colori, navigazione,
+footer, componenti e movimento propri. Non carica il CSS né il JavaScript del
+sito attuale; in comune ha solo i contenuti (verificati) e i link alle pagine
+interne. La proposta A è la home pubblicata (`index.html`).
 
-    A · Oggetto      l'impianto in 3D, pagina prodotto        ../index.html
-    B · Luce         madreperla in WebGL, vetro e luce          luce.html
-    C · Editoriale   griglia svizzera, tipografia cinetica      editoriale.html
-    D · Arcata       il marchio diventa uno spazio in 3D        arcata.html
+    A · Oggetto    pagina prodotto, impianto in 3D, Geist         ../index.html
+    B · Luce       madreperla, serif, tutto centrato, vetro        luce.html
+    C · Stampa     manifesto svizzero, Archivo stretto, arancio    stampa.html
+    D · Plastilina giocosa, denti in plastilina 3D, pastelli       plastilina.html
+
+Le pagine hanno noindex e non entrano nella sitemap.
 """
 
+import json
 from content import STUDIO as S, RECENSIONI, TEAM
 from trattamenti import TRATTAMENTI
-from ui import ico, stelle, marchio
-from shell import head, header, footer, wa_link, video
-from componenti import mappa, blocco_convenzioni
+from ui import marchio
+from shell import wa_link
 from pagine_home import ORDINE, _prezzo
 
 BY = {t["slug"]: t for t in TRATTAMENTI}
 
 PROPOSTE = [
     ("a", "Oggetto", "../index.html",
-     "L'impianto in 3D come in una pagina prodotto: gira, si scompone, la camera entra nella filettatura."),
+     "Una pagina prodotto: l'impianto in 3D gira, si scompone e la camera entra nella filettatura."),
     ("b", "Luce", "luce.html",
-     "Una luce di madreperla generata in tempo reale dietro tutta la pagina. Vetro, trasparenze, testo che si accende."),
-    ("c", "Editoriale", "editoriale.html",
-     "Una rivista: griglia svizzera, caratteri enormi, fotografie che si aprono dentro le lettere."),
-    ("d", "Arcata", "arcata.html",
-     "Il marchio diventa uno spazio in 3D: l'arcata di denti in ceramica, da cui si sceglie il trattamento."),
+     "Madreperla generata in tempo reale, un serif sottile, tutto su un asse centrale, vetro al posto delle scatole."),
+    ("c", "Stampa", "stampa.html",
+     "Un manifesto svizzero: caratteri stretti che si allargano scorrendo, arancio internazionale, tabelle e provini."),
+    ("d", "Plastilina", "plastilina.html",
+     "Un'arcata di denti in plastilina colorata che rimbalza, adesivi, fumetti e colori pastello."),
 ]
 
+VOCI = [("../trattamenti.html", "Trattamenti"), ("../studio.html", "Lo studio"), ("../team.html", "Il team"),
+        ("../prezzi.html", "Prezzi"), ("../contatti.html", "Contatti")]
 
-def _testa(titolo, descrizione, css, canonical):
-    out = head(1, titolo, descrizione, canonical)
-    out = out.replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"', 1)
-    out = out.replace('</head>', '<link rel="stylesheet" href="../assets/css/p-comune.css">\n'
-                      f'<link rel="stylesheet" href="../assets/css/{css}">\n</head>', 1)
-    return out
+FRECCIA = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" '
+           'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
+
+
+def _pagina(classe, titolo, descrizione, canonical, css, font, corpo, js, three=False, lettera=""):
+    """Documento completo con il suo head: nessuno stile del sito attuale."""
+    pre = "".join(f'<link rel="preload" href="../assets/fonts/p/{f}-latin.woff2" as="font" type="font/woff2" crossorigin>\n' for f in font)
+    imp = '<script type="importmap">{"imports":{"three":"../assets/js/vendor/three.module.min.js"}}</script>\n' if three else ""
+    return f'''<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{titolo}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="{descrizione}">
+<link rel="canonical" href="{S['sito']}/{canonical}">
+<meta property="og:title" content="{titolo}">
+<meta property="og:description" content="{descrizione}">
+<meta property="og:image" content="{S['sito']}/assets/img/og-default.png">
+<link rel="icon" href="../assets/img/brand/favicon.svg" type="image/svg+xml">
+{pre}<link rel="stylesheet" href="../assets/css/p-reset.css">
+<link rel="stylesheet" href="../assets/css/p-fonts.css">
+<link rel="stylesheet" href="../assets/css/p-comune.css">
+<link rel="stylesheet" href="../assets/css/{css}">
+</head>
+<body class="{classe}">
+<a class="salta" href="#main">Vai al contenuto</a>
+{corpo}
+{_cambia(lettera) if lettera else ""}
+<script src="../assets/js/vendor/gsap.min.js" defer></script>
+<script src="../assets/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="../assets/js/vendor/lenis.min.js" defer></script>
+{imp}<script type="module" src="../assets/js/{js}"></script>
+</body>
+</html>'''
 
 
 def _cambia(lettera):
-    """Pillola fissa per passare da una proposta all'altra."""
+    """Pillola fissa per passare da una proposta all'altra (strumento, non design)."""
     voci = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if k == lettera else ""}><b>{k.upper()}</b> {n}</a>'
         for k, n, h, _ in PROPOSTE)
     return f'<nav class="cambia" aria-label="Proposte di direzione"><a class="cambia__tutte" href="index.html">Proposte</a>{voci}</nav>'
 
 
-def _script(js, three=False, extra=""):
-    imp = '<script type="importmap">{"imports":{"three":"../assets/js/vendor/three.module.min.js"}}</script>\n' if three else ""
-    return f'''<script src="../assets/js/vendor/gsap.min.js" defer></script>
-<script src="../assets/js/vendor/ScrollTrigger.min.js" defer></script>
-<script src="../assets/js/vendor/lenis.min.js" defer></script>
-{imp}{extra}<script type="module" src="../assets/js/{js}"></script>
-</body>'''
+def _legale():
+    return (f"{S['ragione_sociale']} · P. IVA {S['piva']} · REA {S['rea']} · Capitale sociale {S['capitale']} · "
+            f"Sede legale {S['sede_legale']} · Direttore sanitario {S['dir_san']}, albo {S['albo_ds']} · {S['autorizzazione']}")
 
 
 def _recensioni(n=8, maxlen=230):
@@ -63,294 +94,344 @@ def _recensioni(n=8, maxlen=230):
 
 # ═══════════════════════════════════════════════════════════════════ B · LUCE
 def luce():
-    out = _testa("Proposta B · Luce | Studio Piccardo",
-                 "Proposta di direzione per la home dello Studio Piccardo: luce di madreperla in WebGL.",
-                 "p-luce.css", "proposte/luce.html")
-    out = out.replace('<body class="">', '<body class="pl">', 1)
-    out += '<canvas class="pl-luce" aria-hidden="true"></canvas>'
-    out += header(1, "home")
-    out += '<main id="main">'
+    nav = "".join(f'<a href="{h}">{n}</a>' for h, n in VOCI)
+    menu = "".join(f'<li><a href="{h}">{n}</a></li>' for h, n in VOCI)
+    cerchi = "".join(f'''<li><a class="bl-cerchio" href="../trattamenti/{s}.html">
+  <span class="bl-cerchio__img"><img src="../assets/img/foto/{s}-560.webp" alt="" loading="lazy" width="560" height="700"></span>
+  <span class="bl-cerchio__nome">{BY[s]['nav']}</span><span class="bl-cerchio__p">{_prezzo(BY[s])}</span>
+</a></li>''' for s in ORDINE)
+    cit = "".join(f'<figure class="bl-cit{" is-on" if i == 0 else ""}"><blockquote>«{r["testo"]}»</blockquote>'
+                  f'<figcaption>{r["nome"]}</figcaption></figure>' for i, r in enumerate(_recensioni(5, 210)))
+    punti = "".join(f'<button type="button" aria-label="Recensione {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>'
+                    for i in range(len(_recensioni(5, 210))))
+    corpo = f'''
+<header class="bl-capsula">
+  <a class="bl-capsula__nome" href="../index.html">Piccardo</a>
+  <nav class="bl-capsula__nav" aria-label="Principale">{nav}</nav>
+  <a class="bl-capsula__cta" href="{S['booking']}" target="_blank" rel="noopener">Prenota</a>
+  <button class="bl-capsula__menu" type="button" aria-expanded="false" aria-controls="bl-menu">Menu</button>
+</header>
+<div class="bl-menu" id="bl-menu" hidden>
+  <ul>{menu}</ul>
+  <p>{S['via']}, Genova · <a href="tel:{S['tel']}">{S['tel_display']}</a></p>
+</div>
+<canvas class="bl-luce" aria-hidden="true"></canvas>
 
-    out += f'''
-<section class="pl-hero" aria-labelledby="pl-t">
-  <p class="pl-hero__col">Implantologia<br>Invisalign e ortodonzia<br>Sedazione cosciente<br>TAC e laboratorio in sede</p>
-  <h1 id="pl-t" class="pl-hero__t"><span class="pl-riga">Studio dentistico</span><span class="pl-riga">a Genova,</span><span class="pl-riga">dal 1999.</span></h1>
-  <div class="pl-hero__base">
-    <p>{S['via']}, Genova<br>Lunedì–sabato 8:00–20:30</p>
-    <a class="pl-vetro pl-vetro--pieno" href="{S['booking']}" target="_blank" rel="noopener" data-magnete>Prenota la prima visita {ico('freccia')}</a>
-    <a class="pl-vetro" href="tel:{S['tel']}" data-magnete>{S['tel_display']}</a>
+<main id="main">
+<section class="bl-hero" aria-labelledby="bl-t">
+  <div class="bl-perla" aria-hidden="true"></div>
+  <p class="bl-sopra">Studio odontoiatrico · Genova · dal 1999</p>
+  <h1 id="bl-t" class="bl-h1"><span>Lo studio dentistico</span> <span>di Via Maragliano</span></h1>
+  <p class="bl-hero__sub">Implantologia, Invisalign, sedazione cosciente. La TAC e il laboratorio odontotecnico sono in studio.</p>
+  <div class="bl-azioni">
+    <a class="bl-btn bl-btn--pieno" href="{S['booking']}" target="_blank" rel="noopener">Prenota la prima visita</a>
+    <a class="bl-btn" href="tel:{S['tel']}">{S['tel_display']}</a>
   </div>
 </section>
 
-<section class="pl-manifesto" aria-label="Lo studio">
-  <p class="pl-accendi">Dal 1999 in Via Maragliano 5 sono stati inseriti oltre 4.000 impianti.
-  La TAC Cone Beam e il laboratorio odontotecnico sono dentro lo studio: la diagnosi, il progetto
-  e la corona nascono nello stesso posto, e il preventivo è scritto con le voci di un tariffario pubblico.</p>
-</section>'''
-
-    numeri = [("4.000", "+", "impianti inseriti dal 1999"), ("110", " €", "la prima visita, con il preventivo scritto"),
-              ("20:30", "", "l'ultimo orario, dal lunedì al sabato"), ("0", "%", "il tasso del finanziamento fino a 5.000 €")]
-    celle = "".join(f'<li class="pl-num pl-panna"><b>{n}<small>{s}</small></b><span>{l}</span></li>' for n, s, l in numeri)
-    out += f'''
-<section class="pl-numeri" aria-label="Lo studio in numeri"><ul>{celle}</ul></section>'''
-
-    carte = "".join(f'''<a class="pl-carta" href="../trattamenti/{s}.html" data-inclina>
-  <span class="pl-carta__img"><img src="../assets/img/foto/{s}-560.webp" alt="" loading="lazy" width="560" height="700"></span>
-  <span class="pl-carta__testo"><span class="pl-carta__n">{i + 1:02d}</span><b>{BY[s]['nav']}</b><span>{_prezzo(BY[s])}</span></span>
-  <span class="pl-carta__luce" aria-hidden="true"></span>
-</a>''' for i, s in enumerate(ORDINE))
-    out += f'''
-<section class="pl-tratt" aria-labelledby="pl-tt">
-  <div class="pl-tratt__testa">
-    <h2 id="pl-tt" class="pl-h2">10 trattamenti.</h2>
-    <p>Ogni trattamento ha la sua pagina, con le fasi, i prezzi e il professionista che lo segue.</p>
-  </div>
-  <div class="pl-tratt__binario"><div class="pl-tratt__fila">{carte}</div></div>
+<section class="bl-sez bl-testo" aria-label="Lo studio">
+  <p class="bl-accendi">Dal 1999 in Via Maragliano sono stati inseriti oltre 4.000 impianti. La TAC Cone Beam e il laboratorio
+  odontotecnico sono dentro lo studio: la diagnosi, il progetto e la corona nascono nello stesso posto.</p>
 </section>
 
-<section class="pl-sed" aria-labelledby="pl-st">
-  <div class="pl-sed__testo pl-panna">
-    <h2 id="pl-st" class="pl-h2">Le cure si possono fare in sedazione cosciente.</h2>
-    <ul>
-      <li><b>Inalatoria</b>Ossigeno e protossido d'azoto da una mascherina sul naso. Per adulti e bambini.</li>
-      <li><b>Per bocca</b>Una benzodiazepina prima della seduta, per le procedure brevi.</li>
-      <li><b>Endovenosa</b>Per gli interventi impegnativi, con il monitoraggio dei parametri vitali.</li>
-    </ul>
-    <a class="pl-vetro" href="../trattamenti/paura-del-dentista.html">Come funziona {ico('freccia')}</a>
-  </div>
-  <div class="pl-sed__video">{video(1, "M9EAyvsn49o", grande=True)}</div>
-</section>'''
-
-    q = "".join(f'<figure class="pl-rq pl-panna"><blockquote>«{r["testo"]}»</blockquote><figcaption>{r["nome"]} · Google</figcaption></figure>'
-                for r in _recensioni())
-    out += f'''
-<section class="pl-rec" aria-labelledby="pl-rt">
-  <h2 id="pl-rt" class="pl-h2">{S['voto']} su {S['n_recensioni']} recensioni Google.</h2>
-  <div class="pl-rec__nastro"><div class="pl-rec__fila">{q}<div class="pl-rec__dup" aria-hidden="true">{q}</div></div></div>
-</section>'''
-    out += '<div class="pl-carta-bianca">' + mappa(1) + '</div>'
-    out += f'''
-<section class="pl-fine" aria-labelledby="pl-ft">
-  <h2 id="pl-ft" class="pl-fine__t">Prima visita, 110 €.</h2>
-  <div class="pl-fine__azioni">
-    <a class="pl-vetro pl-vetro--pieno pl-vetro--xl" href="{S['booking']}" target="_blank" rel="noopener" data-magnete>Prenota online</a>
-    <a class="pl-vetro pl-vetro--xl" href="tel:{S['tel']}" data-magnete>{S['tel_display']}</a>
-    <a class="pl-vetro pl-vetro--xl" href="{wa_link()}" target="_blank" rel="noopener" data-magnete>WhatsApp</a>
-  </div>
-</section>'''
-    out += '</main>' + footer(1) + _cambia("b")
-    return out.replace('</body>', _script("p-luce.js"), 1)
-
-
-# ══════════════════════════════════════════════════════════════ C · EDITORIALE
-STANZE = [("ingresso", "L'ingresso su Via Maragliano, al piano terra"),
-          ("reception", "Il banco della reception"),
-          ("sala-attesa", "La sala d'attesa"),
-          ("zona-operativa", "Una delle tre zone operative"),
-          ("sala-raggi", "La sala raggi, con l'ortopantomografo"),
-          ("laboratorio", "Il laboratorio odontotecnico"),
-          ("sterilizzazione", "La sala di sterilizzazione"),
-          ("sedazione", "L'apparecchio per la sedazione inalatoria")]
-
-
-def editoriale():
-    out = _testa("Proposta C · Editoriale | Studio Piccardo",
-                 "Proposta di direzione per la home dello Studio Piccardo: impostazione editoriale e tipografica.",
-                 "p-edit.css", "proposte/editoriale.html")
-    out = out.replace('<body class="">', '<body class="pe">', 1)
-    out += '<div class="pe-griglia" aria-hidden="true">' + '<i></i>' * 12 + '</div>'
-    out += header(1, "home")
-    out += '<main id="main">'
-
-    out += f'''
-<section class="pe-testa" aria-labelledby="pe-t">
-  <div class="pe-meta"><span>Studio odontoiatrico</span><span>Genova</span><span>Dal 1999</span><span>{S['via']}</span></div>
-  <h1 id="pe-t" class="pe-h1"><span class="pe-testata" data-adatta>Piccardo</span>
-    <span class="pe-sotto">Studio dentistico a Genova. Implantologia, Invisalign, sedazione cosciente; TAC e laboratorio in sede.</span></h1>
-  <div class="pe-fessura">
-    <figure><img src="../assets/img/foto/implantologia.webp" alt="Un impianto con la corona, tenuto fra due dita in un guanto" width="960" height="1200" fetchpriority="high"><figcaption>Fig. 1 · Implantologia</figcaption></figure>
-    <figure><img src="../assets/img/foto/estetica-del-sorriso.webp" alt="La scala colori delle faccette in ceramica" width="960" height="1200"><figcaption>Fig. 2 · Estetica</figcaption></figure>
-    <figure><img src="../assets/img/foto/invisalign-ortodonzia.webp" alt="Una mascherina trasparente nel palmo di due mani" width="960" height="1200"><figcaption>Fig. 3 · Ortodonzia</figcaption></figure>
-  </div>
-</section>'''
-
-    righe = "".join(f'''<li><a class="pe-voce" href="../trattamenti/{s}.html">
-  <span class="pe-voce__n">{i + 1:02d}</span>
-  <span class="pe-voce__nome">{BY[s]['nav']}</span>
-  <span class="pe-voce__breve">{BY[s]['breve']}</span>
-  <span class="pe-voce__p">{_prezzo(BY[s])}</span>
-  <span class="pe-voce__img" aria-hidden="true"><img src="../assets/img/foto/{s}-560.webp" alt="" loading="lazy" width="560" height="700"></span>
-</a></li>''' for i, s in enumerate(ORDINE))
-    out += f'''
-<section class="pe-sommario" aria-labelledby="pe-st">
-  <header class="pe-sez"><span>§ 1</span><h2 id="pe-st">Sommario dei trattamenti</h2><span>10 voci</span></header>
-  <ol>{righe}</ol>
+<section class="bl-sez bl-numeri" aria-label="Lo studio in numeri">
+  <ul>
+    <li><b>4.000</b><span>impianti dal 1999</span></li>
+    <li><b>110 €</b><span>la prima visita</span></li>
+    <li><b>20:30</b><span>chiusura, lunedì–sabato</span></li>
+  </ul>
 </section>
 
-<section class="pe-maschera" aria-labelledby="pe-mt">
-  <header class="pe-sez"><span>§ 2</span><h2 id="pe-mt">Implantologia</h2><span>Dal 1999</span></header>
-  <p class="pe-maschera__n" aria-hidden="true">4.000</p>
-  <div class="pe-maschera__testo">
-    <p class="pe-grande">Oltre 4.000 impianti inseriti dal 1999. La TAC Cone Beam è nella sala raggi dello studio:
-    l'impianto si progetta sulle immagini in tre dimensioni e la corona si fresa nel laboratorio odontotecnico interno.</p>
-    <a class="pe-link" href="../trattamenti/implantologia.html">Leggi tutto sull'implantologia {ico('freccia')}</a>
-  </div>
-</section>'''
-
-    stanze = "".join(f'''<figure class="pe-stanza"><span><img src="../assets/img/studio/{f}.webp" alt="{d}" loading="lazy"></span>
-  <figcaption><b>{i + 1:02d}</b>{d}</figcaption></figure>''' for i, (f, d) in enumerate(STANZE))
-    out += f'''
-<section class="pe-stanze" aria-labelledby="pe-sst">
-  <header class="pe-sez"><span>§ 3</span><h2 id="pe-sst">Lo studio, stanza per stanza</h2><span>Piano terra</span></header>
-  <div class="pe-stanze__binario"><div class="pe-stanze__fila">
-    <p class="pe-stanze__intro">Tutto lo studio è al piano terra, in piano dalla strada alla poltrona. Le zone operative sono tre,
-    con la sala raggi, il laboratorio e la sterilizzazione nello stesso spazio.</p>{stanze}</div></div>
-</section>'''
-
-    persone = "".join(f'''<a class="pe-persona" href="../team.html">
-  <span class="pe-persona__img"><img src="../assets/img/team/{m['slug']}.webp" alt="{m['nome']}" loading="lazy" width="720" height="900"></span>
-  <span class="pe-persona__cap"><b>Fig. {i + 4}</b> {m['nome']}, {m['ruolo'].split(' · ')[0].lower()}</span>
-</a>''' for i, m in enumerate(TEAM[:7]))
-    out += f'''
-<section class="pe-persone" aria-labelledby="pe-pt">
-  <header class="pe-sez"><span>§ 4</span><h2 id="pe-pt">Le persone</h2><span>5 odontoiatri, 2 igienisti</span></header>
-  <div class="pe-persone__griglia">{persone}</div>
-</section>'''
-
-    cit = "".join(f'''<figure class="pe-cit{" is-on" if i == 0 else ""}"><blockquote>{r["testo"]}</blockquote>
-  <figcaption>{r["nome"]}, recensione su Google</figcaption></figure>''' for i, r in enumerate(_recensioni(5, 200)))
-    out += f'''
-<section class="pe-citazioni" aria-labelledby="pe-ct">
-  <header class="pe-sez"><span>§ 5</span><h2 id="pe-ct">Dalle recensioni</h2><span>{S['voto']} su {S['n_recensioni']}</span></header>
-  <div class="pe-citazioni__palco">{cit}</div>
+<section class="bl-sez bl-tratt" aria-labelledby="bl-tt">
+  <p class="bl-sopra">Trattamenti</p>
+  <h2 id="bl-tt" class="bl-h2">10 trattamenti, una sola sede</h2>
+  <ul class="bl-cerchi">{cerchi}</ul>
 </section>
 
-<section class="pe-colonne" aria-labelledby="pe-it">
-  <header class="pe-sez"><span>§ 6</span><h2 id="pe-it">Informazioni pratiche</h2><span>Genova centro</span></header>
-  <div class="pe-colonne__g">
-    <div><h3>Prezzi</h3><p>Il tariffario è pubblico: 36 prestazioni, ognuna con il suo prezzo. La prima visita costa 110 €
-      e comprende la diagnosi e il preventivo scritto. Fino a 5.000 € si rateizza a tasso zero, da 12 a 36 rate.</p>
-      <a class="pe-link" href="../prezzi.html">Il tariffario {ico('freccia')}</a></div>
-    <div><h3>Orari</h3><p>Dal lunedì al sabato, dalle 8:00 alle 20:30. Si prenota online a qualunque ora, oppure al
-      {S['tel_display']} e su WhatsApp. Per i pazienti dello studio il dentista è reperibile anche in urgenza.</p>
-      <a class="pe-link" href="../contatti.html">Contatti {ico('freccia')}</a></div>
-    <div><h3>Dove</h3><p>{S['via']}, al piano terra, fra la stazione Brignole e Via XX Settembre: 670 metri a piedi
-      dalla stazione, circa 8 minuti. Accanto allo studio ci sono tre posti auto gratuiti, da prenotare.</p>
-      <a class="pe-link" href="../contatti.html#dove-siamo">Come arrivare {ico('freccia')}</a></div>
+<section class="bl-sez bl-sed" aria-labelledby="bl-st">
+  <p class="bl-sopra">Paura del dentista</p>
+  <h2 id="bl-st" class="bl-h2">Le cure si possono fare in sedazione cosciente</h2>
+  <ul class="bl-tre">
+    <li><b>Inalatoria</b>Ossigeno e protossido d'azoto da una mascherina sul naso, per adulti e bambini.</li>
+    <li><b>Per bocca</b>Una benzodiazepina prima della seduta, per le procedure brevi.</li>
+    <li><b>Endovenosa</b>Per gli interventi impegnativi, con il monitoraggio dei parametri vitali.</li>
+  </ul>
+  <a class="bl-btn" href="../trattamenti/paura-del-dentista.html">Come funziona</a>
+</section>
+
+<section class="bl-sez bl-voci" aria-labelledby="bl-rt">
+  <p class="bl-sopra" id="bl-rt">{S['voto']} su {S['n_recensioni']} recensioni Google</p>
+  <div class="bl-voci__palco">{cit}</div>
+  <div class="bl-punti">{punti}</div>
+</section>
+
+<section class="bl-sez bl-dove" aria-labelledby="bl-dt">
+  <p class="bl-sopra">Dove siamo</p>
+  <h2 id="bl-dt" class="bl-h2">Via Maragliano 5, piano terra</h2>
+  <a class="bl-oblo" href="{S['gmaps']}" target="_blank" rel="noopener" aria-label="Apri la posizione in Google Maps">
+    <img src="../assets/img/mappa/base.webp" alt="" width="1600" height="1100" loading="lazy"><span aria-hidden="true"></span></a>
+  <p class="bl-dove__testo">670 metri a piedi dalla stazione Brignole, circa 8 minuti.<br>Lunedì–sabato, 8:00–20:30.</p>
+</section>
+</main>
+
+<footer class="bl-piede">
+  <p class="bl-piede__nome">Piccardo</p>
+  <nav class="bl-piede__nav" aria-label="Pagine">{nav}<a href="../note-legali.html">Note legali</a></nav>
+  <p class="bl-piede__contatti"><a href="tel:{S['tel']}">{S['tel_display']}</a> · <a href="{wa_link()}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:{S['email']}">{S['email']}</a></p>
+  <p class="bl-piede__legale">{_legale()}</p>
+</footer>'''
+    return _pagina("bl", "Proposta B · Luce | Studio Piccardo",
+                   "Proposta di direzione per la home dello Studio Piccardo: luce di madreperla, serif, composizione centrata.",
+                   "proposte/luce.html", "p-luce.css", ["instrument-normal-400", "hanken-normal-300-700"],
+                   corpo, "p-luce.js", lettera="b")
+
+
+# ══════════════════════════════════════════════════════════════════ C · STAMPA
+PROVINI = [("ingresso", "Ingresso su Via Maragliano"), ("reception", "Reception"), ("sala-attesa", "Sala d'attesa"),
+           ("zona-operativa", "Zona operativa"), ("sala-raggi", "Sala raggi"), ("laboratorio", "Laboratorio odontotecnico"),
+           ("sterilizzazione", "Sterilizzazione"), ("sedazione", "Sedazione inalatoria")]
+
+
+def stampa():
+    nav = "".join(f'<a href="{h}"><span>{i + 1:02d}</span>{n}</a>' for i, (h, n) in enumerate(VOCI))
+    indice = "".join(f'<li><a href="{h}"><span>{i + 1:02d}</span>{n}</a></li>' for i, (h, n) in enumerate(VOCI))
+    fatti = ["Studio odontoiatrico", f"{S['via']}, Genova", "Lunedì–sabato 8:00–20:30", "Prima visita 110 €",
+             f"Telefono {S['tel_display']}", "Oltre 4.000 impianti dal 1999", "TAC Cone Beam e laboratorio in sede", "Tasso zero fino a 5.000 €"]
+    notizie = "".join(f"<span>{f}</span>" for f in fatti) + "".join(f'<span aria-hidden="true">{f}</span>' for f in fatti)
+    righe = "".join(f'''<tr>
+  <td class="cs-t__n">{i + 1:02d}</td>
+  <th scope="row"><a href="../trattamenti/{s}.html">{BY[s]['nav']}</a></th>
+  <td class="cs-t__d">{BY[s]['breve']}</td>
+  <td class="cs-t__p">{_prezzo(BY[s])}</td>
+</tr>''' for i, s in enumerate(ORDINE))
+    provini = "".join(f'''<figure class="cs-provino"><span class="cs-provino__img"><img src="../assets/img/studio/{f}.webp" alt="{d}" loading="lazy"></span>
+  <figcaption><b>{i + 1:02d}A</b>{d}</figcaption></figure>''' for i, (f, d) in enumerate(PROVINI))
+    persone = "".join(f'''<li><a href="../team.html" data-foto="../assets/img/team/{m['slug']}.webp">
+  <span class="cs-p__nome">{m['nome']}</span><span class="cs-p__ruolo">{m['ruolo'].split(' · ')[0]}</span></a></li>''' for m in TEAM[:7])
+    colonne = "".join(f'<blockquote><p>«{r["testo"]}»</p><cite>{r["nome"]}</cite></blockquote>' for r in _recensioni(6, 240))
+    corpo = f'''
+<div class="cs-notizie"><div class="cs-notizie__fila">{notizie}</div></div>
+<header class="cs-testa">
+  <a class="cs-logo" href="../index.html">Piccardo</a>
+  <nav class="cs-nav" aria-label="Principale">{nav}</nav>
+  <a class="cs-prenota-btn" href="{S['booking']}" target="_blank" rel="noopener">Prenota {FRECCIA}</a>
+  <button class="cs-indice-btn" type="button" aria-expanded="false" aria-controls="cs-indice">Indice</button>
+</header>
+<div class="cs-indice" id="cs-indice" hidden><ol>{indice}</ol><p>{S['via']}, Genova · <a href="tel:{S['tel']}">{S['tel_display']}</a></p></div>
+
+<main id="main">
+<section class="cs-apertura" aria-labelledby="cs-t">
+  <div class="cs-riga-meta"><span>N° 01</span><span>Studio odontoiatrico</span><span>Genova</span><span>Dal 1999</span></div>
+  <h1 id="cs-t" class="cs-h1"><span class="cs-l" data-riga>Dentista</span><span class="cs-l" data-riga>a Genova</span><span class="cs-l cs-l--arancio" data-riga>dal 1999</span></h1>
+  <div class="cs-apertura__g">
+    <figure class="cs-fig cs-fig--a"><img src="../assets/img/foto/implantologia.webp" alt="Un impianto con la corona, tenuto fra due dita in un guanto" width="960" height="1200" fetchpriority="high"><figcaption>Fig. A · Implantologia</figcaption></figure>
+    <div class="cs-apertura__testo">
+      <p class="cs-lead">Implantologia, Invisalign, sedazione cosciente. La TAC Cone Beam e il laboratorio odontotecnico sono in studio, in {S['via']}.</p>
+      <div class="cs-azioni">
+        <a class="cs-btn cs-btn--pieno" href="{S['booking']}" target="_blank" rel="noopener">Prenota la prima visita {FRECCIA}</a>
+        <a class="cs-btn" href="tel:{S['tel']}">{S['tel_display']}</a>
+      </div>
+    </div>
+    <figure class="cs-fig cs-fig--b"><img src="../assets/img/foto/estetica-del-sorriso.webp" alt="La scala colori delle faccette in ceramica" width="960" height="1200"><figcaption>Fig. B · Estetica</figcaption></figure>
   </div>
 </section>
 
-<section class="pe-colophon" aria-label="Prenota">
-  <a class="pe-prenota" href="{S['booking']}" target="_blank" rel="noopener"><span data-adatta>Prenota</span></a>
-  <div class="pe-colophon__r"><span>Prima visita 110 €</span><a href="tel:{S['tel']}">{S['tel_display']}</a><a href="{wa_link()}" target="_blank" rel="noopener">WhatsApp</a></div>
-</section>'''
-    out += '</main>' + footer(1) + _cambia("c")
-    return out.replace('</body>', _script("p-edit.js"), 1)
+<section class="cs-sez" aria-labelledby="cs-tt">
+  <header class="cs-sez__testa"><span>§ 1</span><h2 id="cs-tt">Trattamenti</h2><span>10 voci · prezzi dal tariffario</span></header>
+  <table class="cs-tabella">
+    <thead><tr><th scope="col">N°</th><th scope="col">Trattamento</th><th scope="col">In breve</th><th scope="col">Da</th></tr></thead>
+    <tbody>{righe}</tbody>
+  </table>
+</section>
+
+<section class="cs-sez" aria-labelledby="cs-ct">
+  <header class="cs-sez__testa"><span>§ 2</span><h2 id="cs-ct">In cifre</h2><span>Dati dello studio</span></header>
+  <ul class="cs-cifre">
+    <li><b data-conta="4000">4.000</b><span>impianti inseriti dal 1999</span></li>
+    <li><b>110 €</b><span>la prima visita, con il preventivo scritto</span></li>
+    <li><b>20:30</b><span>chiusura, dal lunedì al sabato</span></li>
+    <li><b data-conta="36">36</b><span>prestazioni nel tariffario pubblico</span></li>
+  </ul>
+</section>
+
+<section class="cs-sez" aria-labelledby="cs-pt">
+  <header class="cs-sez__testa"><span>§ 3</span><h2 id="cs-pt">Lo studio, provini</h2><span>Piano terra · 3 zone operative</span></header>
+  <div class="cs-provini">{provini}</div>
+</section>
+
+<section class="cs-sez" aria-labelledby="cs-et">
+  <header class="cs-sez__testa"><span>§ 4</span><h2 id="cs-et">Équipe</h2><span>5 odontoiatri, 2 igienisti</span></header>
+  <ul class="cs-persone">{persone}</ul>
+  <div class="cs-ritratto" aria-hidden="true"><img alt=""></div>
+</section>
+
+<section class="cs-sez" aria-labelledby="cs-rt">
+  <header class="cs-sez__testa"><span>§ 5</span><h2 id="cs-rt">Lettere dei pazienti</h2><span>{S['voto']} su {S['n_recensioni']}, Google</span></header>
+  <div class="cs-colonne">{colonne}</div>
+</section>
+
+<section class="cs-sez" aria-labelledby="cs-it">
+  <header class="cs-sez__testa"><span>§ 6</span><h2 id="cs-it">Informazioni</h2><span>Genova centro</span></header>
+  <div class="cs-info">
+    <div><h3>Prezzi</h3><p>Il tariffario è pubblico: 36 prestazioni, ognuna con il suo prezzo. La prima visita costa 110 € e comprende diagnosi e preventivo scritto. Fino a 5.000 € si rateizza a tasso zero, da 12 a 36 rate.</p><a href="../prezzi.html">Tariffario {FRECCIA}</a></div>
+    <div><h3>Orari</h3><p>Dal lunedì al sabato, dalle 8:00 alle 20:30. Si prenota online, al {S['tel_display']} o su WhatsApp. Per i pazienti dello studio il dentista è reperibile anche in urgenza.</p><a href="../contatti.html">Contatti {FRECCIA}</a></div>
+    <div><h3>Dove</h3><p>{S['via']}, piano terra, fra la stazione Brignole e Via XX Settembre: 670 metri a piedi dalla stazione. Accanto allo studio ci sono tre posti auto gratuiti, da prenotare.</p><a href="../contatti.html">Come arrivare {FRECCIA}</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="cs-piede">
+  <a class="cs-piede__prenota" href="{S['booking']}" target="_blank" rel="noopener"><span data-adatta>Prenota</span></a>
+  <div class="cs-piede__g">
+    <p><b>Piccardo</b><br>Studio odontoiatrico<br>{S['via']}, {S['cap']} Genova</p>
+    <p><a href="tel:{S['tel']}">{S['tel_display']}</a><br><a href="{wa_link()}" target="_blank" rel="noopener">WhatsApp {S['whatsapp_display']}</a><br><a href="mailto:{S['email']}">{S['email']}</a></p>
+    <p>{"<br>".join(f'<a href="{h}">{n}</a>' for h, n in VOCI)}<br><a href="../note-legali.html">Note legali</a></p>
+    <p class="cs-piede__legale">{_legale()}</p>
+  </div>
+</footer>'''
+    return _pagina("cs", "Proposta C · Stampa | Studio Piccardo",
+                   "Proposta di direzione per la home dello Studio Piccardo: impaginazione svizzera, caratteri stretti, arancio.",
+                   "proposte/stampa.html", "p-stampa.css", ["archivo-normal-100-900", "plexmono-normal-400"],
+                   corpo, "p-stampa.js", lettera="c")
 
 
-# ═════════════════════════════════════════════════════════════════ D · ARCATA
-# A quale dente dell'arcata (0-13, da sinistra a destra) corrisponde ogni trattamento
+# ═════════════════════════════════════════════════════════════ D · PLASTILINA
+COLORI = ["pomodoro", "burro", "menta", "cielo", "lilla", "rosa"]
+# dente dell'arcata (0-13, da sinistra) per ogni trattamento
 DENTE_TRATT = {"implantologia": 2, "invisalign-ortodonzia": 5, "paura-del-dentista": 7, "estetica-del-sorriso": 6,
                "protesi-e-corone": 11, "chirurgia-orale": 13, "igiene-e-prevenzione": 4, "cure-conservative": 3,
                "bambini": 8, "urgenze": 9}
 
 
-def arcata():
-    out = _testa("Proposta D · Arcata | Studio Piccardo",
-                 "Proposta di direzione per la home dello Studio Piccardo: il marchio diventa un'arcata in 3D.",
-                 "p-arcata.css", "proposte/arcata.html")
-    out = out.replace('<body class="">', '<body class="pa">', 1)
-    out += header(1, "home")
-    out += '<main id="main">'
-    dati = "".join(f'''<li class="pa-t" data-dente="{DENTE_TRATT[s]}" data-slug="{s}">
-  <a href="../trattamenti/{s}.html"><span class="pa-t__n">{i + 1:02d}</span><b>{BY[s]['nav']}</b>
-  <span class="pa-t__breve">{BY[s]['breve']}</span><span class="pa-t__p">{_prezzo(BY[s])}</span></a></li>''' for i, s in enumerate(ORDINE))
-    out += f'''
-<section class="pa-scena" aria-labelledby="pa-t">
-  <div class="pa-palco">
-    <canvas class="pa-canvas" aria-hidden="true"></canvas>
-    <div class="pa-ripiego" aria-hidden="true">{marchio("", attivo=4)}</div>
+def plastilina():
+    nav = "".join(f'<a href="{h}">{n}</a>' for h, n in VOCI)
+    carte = "".join(f'''<li><a class="dp-carta dp-c--{COLORI[i % 6]}" href="../trattamenti/{s}.html" data-dente="{DENTE_TRATT[s]}">
+  <span class="dp-carta__n">{i + 1:02d}</span>
+  <span class="dp-carta__nome">{BY[s]['nav']}</span>
+  <span class="dp-carta__breve">{BY[s]['breve']}</span>
+  <span class="dp-carta__p">{_prezzo(BY[s]).replace(' / mese', '<small>al mese</small>')}</span>
+</a></li>''' for i, s in enumerate(ORDINE))
+    tratti = json.dumps({str(DENTE_TRATT[s]): {"nome": BY[s]["nav"], "url": f"../trattamenti/{s}.html"} for s in ORDINE}, ensure_ascii=False)
+    nastro = "".join(f"<span>{t}</span>" for t in ["Prima visita 110 €", "Lunedì–sabato 8:00–20:30", "Oltre 4.000 impianti dal 1999",
+                                                    "TAC e laboratorio in studio", "Sedazione cosciente", "Tasso zero fino a 5.000 €"])
+    bolle = "".join(f'''<li class="dp-bolla{" dp-bolla--dx" if i % 2 else ""}"><p>{r["testo"]}</p><span>{r["nome"]}</span></li>'''
+                    for i, r in enumerate(_recensioni(4, 200)))
+    corpo = f'''
+<header class="dp-barra">
+  <a class="dp-logo" href="../index.html"><span class="dp-logo__bollo">{marchio("", attivo=4)}</span>Piccardo</a>
+  <nav class="dp-nav" aria-label="Principale">{nav}</nav>
+  <a class="dp-btn dp-btn--pomodoro dp-barra__cta" href="{S['booking']}" target="_blank" rel="noopener">Prenota</a>
+</header>
+<nav class="dp-dock" aria-label="Azioni rapide">
+  <a href="../trattamenti.html"><i class="dp-c--menta"></i>Cure</a>
+  <a href="../prezzi.html"><i class="dp-c--burro"></i>Prezzi</a>
+  <a href="tel:{S['tel']}"><i class="dp-c--cielo"></i>Chiama</a>
+  <a href="{S['booking']}" target="_blank" rel="noopener"><i class="dp-c--pomodoro"></i>Prenota</a>
+</nav>
 
-    <div class="pa-cap pa-cap--0">
-      <p class="pa-occhiello">Studio odontoiatrico · Genova · dal 1999</p>
-      <h1 id="pa-t" class="pa-h1">Studio dentistico<br>in Via Maragliano 5.</h1>
-      <p class="pa-sub">Implantologia, Invisalign, sedazione cosciente. La TAC Cone Beam e il laboratorio odontotecnico sono in studio.</p>
-      <div class="pa-azioni">
-        <a class="pa-btn" href="{S['booking']}" target="_blank" rel="noopener">Prenota la prima visita</a>
-        <a class="pa-btn pa-btn--linea" href="#pa-elenco">I trattamenti {ico('freccia')}</a>
-      </div>
+<main id="main">
+<section class="dp-hero" aria-labelledby="dp-t">
+  <div class="dp-hero__testo">
+    <p class="dp-adesivo">Genova · dal 1999</p>
+    <h1 id="dp-t" class="dp-h1">Il dentista di Via Maragliano, a Genova.</h1>
+    <p class="dp-lead">Implantologia, ortodonzia, cure per i bambini e sedazione per chi ha paura. TAC e laboratorio odontotecnico in studio.</p>
+    <div class="dp-azioni">
+      <a class="dp-btn dp-btn--pomodoro" href="{S['booking']}" target="_blank" rel="noopener">Prenota la prima visita</a>
+      <a class="dp-btn" href="tel:{S['tel']}">{S['tel_display']}</a>
     </div>
-
-    <div class="pa-cap pa-cap--1" aria-hidden="true">
-      <p class="pa-grande">Diagnosi, progetto e protesi<br>nello stesso studio.</p>
-      <p class="pa-sub">TAC Cone Beam nella sala raggi, laboratorio odontotecnico interno, tre zone operative.</p>
-    </div>
-
-    <div class="pa-cap pa-cap--2" id="pa-elenco">
-      <p class="pa-occhiello">10 trattamenti · scegli un dente</p>
-      <ol class="pa-elenco">{dati}</ol>
-    </div>
-
-    <div class="pa-cap pa-cap--3" aria-hidden="true">
-      <p class="pa-grande">Prima visita, 110 €.</p>
-      <div class="pa-azioni">
-        <a class="pa-btn" href="{S['booking']}" target="_blank" rel="noopener" tabindex="-1">Prenota online</a>
-        <a class="pa-btn pa-btn--linea" href="tel:{S['tel']}" tabindex="-1">{S['tel_display']}</a>
-      </div>
-    </div>
-    <div class="pa-etichetta" aria-hidden="true"></div>
-    <div class="pa-avanz" aria-hidden="true"><i></i></div>
   </div>
-</section>'''
+  <div class="dp-hero__3d">
+    <canvas class="dp-canvas" aria-hidden="true"></canvas>
+    <div class="dp-ripiego" aria-hidden="true">{marchio("", attivo=4)}</div>
+    <p class="dp-suggerimento" aria-hidden="true">Tocca un dente</p>
+    <div class="dp-fumetto" aria-hidden="true"></div>
+  </div>
+  <script type="application/json" id="dp-tratti">{tratti}</script>
+</section>
 
-    fatti = [("4.000+", "impianti dal 1999"), ("TAC 3D", "nella sala raggi"), ("110 €", "la prima visita"),
-             ("8–20:30", "dal lunedì al sabato"), ("0 %", "fino a 5.000 €, 12–36 rate"), (S['voto'], f"su {S['n_recensioni']} recensioni")]
-    righe = "".join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in fatti)
-    out += f'''
-<section class="pa-fatti" aria-label="Lo studio in breve"><ul>{righe}</ul></section>'''
-    q = "".join(f'<figure class="pa-rq"><blockquote>«{r["testo"]}»</blockquote><figcaption>{r["nome"]} · Google</figcaption></figure>'
-                for r in _recensioni(3, 200))
-    out += f'''
-<section class="pa-rec" aria-labelledby="pa-rt">
-  <h2 id="pa-rt" class="pa-h2">{S['voto']} su {S['n_recensioni']} recensioni.</h2>
-  <div class="pa-rec__g">{q}</div>
-  <a class="pa-btn pa-btn--linea" href="../recensioni.html">Tutte le recensioni {ico('freccia')}</a>
-</section>'''
-    out += mappa(1)
-    out += '</main>' + footer(1) + _cambia("d")
-    return out.replace('</body>', _script("p-arcata.js", three=True), 1)
+<div class="dp-nastro" aria-label="In breve"><div class="dp-nastro__fila">{nastro}{nastro.replace("<span>", '<span aria-hidden="true">')}</div></div>
+
+<section class="dp-sez" aria-labelledby="dp-tt">
+  <h2 id="dp-tt" class="dp-h2">10 trattamenti</h2>
+  <ul class="dp-carte">{carte}</ul>
+</section>
+
+<section class="dp-sez dp-numeri" aria-label="Lo studio in numeri">
+  <ul>
+    <li class="dp-c--burro"><b>4.000+</b><span>impianti dal 1999</span></li>
+    <li class="dp-c--cielo"><b>110 €</b><span>la prima visita</span></li>
+    <li class="dp-c--lilla"><b>{S['voto']}</b><span>su {S['n_recensioni']} recensioni</span></li>
+    <li class="dp-c--menta"><b>0 %</b><span>fino a 5.000 €</span></li>
+  </ul>
+</section>
+
+<section class="dp-sez dp-sed" aria-labelledby="dp-st">
+  <h2 id="dp-st" class="dp-h2">Le cure si possono fare in sedazione cosciente</h2>
+  <ul class="dp-sed__g">
+    <li class="dp-c--cielo"><b>Inalatoria</b>Ossigeno e protossido d'azoto da una mascherina sul naso. Per adulti e bambini.</li>
+    <li class="dp-c--rosa"><b>Per bocca</b>Una benzodiazepina prima della seduta, per le procedure brevi.</li>
+    <li class="dp-c--burro"><b>Endovenosa</b>Per gli interventi impegnativi, con il monitoraggio dei parametri vitali.</li>
+  </ul>
+  <a class="dp-btn" href="../trattamenti/paura-del-dentista.html">Come funziona</a>
+</section>
+
+<section class="dp-sez dp-chat" aria-labelledby="dp-rt">
+  <h2 id="dp-rt" class="dp-h2">{S['voto']} su {S['n_recensioni']} recensioni Google</h2>
+  <ul class="dp-chat__g">{bolle}</ul>
+  <a class="dp-btn" href="../recensioni.html">Leggi le recensioni</a>
+</section>
+
+<section class="dp-sez dp-cartolina" aria-labelledby="dp-dt">
+  <div class="dp-cartolina__carta">
+    <div class="dp-cartolina__mappa"><img src="../assets/img/mappa/base.webp" alt="Mappa del centro di Genova con lo studio e la stazione Brignole" width="1600" height="1100" loading="lazy"></div>
+    <div class="dp-cartolina__testo">
+      <span class="dp-francobollo" aria-hidden="true">{marchio("", attivo=4)}</span>
+      <h2 id="dp-dt" class="dp-h2">Via Maragliano 5, piano terra</h2>
+      <p>670 metri a piedi dalla stazione Brignole, circa 8 minuti. Tre posti auto gratuiti accanto allo studio, da prenotare.</p>
+      <p><b>Lunedì–sabato, 8:00–20:30</b></p>
+      <a class="dp-btn dp-btn--burro" href="{S['gmaps']}" target="_blank" rel="noopener">Apri la mappa</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="dp-piede">
+  <svg class="dp-onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 120 0 240 0 360 40 S 600 80 720 40 960 0 1080 40 1320 80 1440 40 V80 H0Z"/></svg>
+  <div class="dp-piede__in">
+    <p class="dp-piede__nome" aria-label="Piccardo">{"".join(f'<span>{c}</span>' for c in "Piccardo")}</p>
+    <nav class="dp-piede__nav" aria-label="Pagine">{nav}<a href="../note-legali.html">Note legali</a></nav>
+    <p class="dp-piede__contatti"><a href="tel:{S['tel']}">{S['tel_display']}</a> · <a href="{wa_link()}" target="_blank" rel="noopener">WhatsApp</a> · <a href="mailto:{S['email']}">{S['email']}</a></p>
+    <p class="dp-piede__legale">{_legale()}</p>
+  </div>
+</footer>'''
+    return _pagina("dp", "Proposta D · Plastilina | Studio Piccardo",
+                   "Proposta di direzione per la home dello Studio Piccardo: denti in plastilina in 3D, colori pastello, adesivi.",
+                   "proposte/plastilina.html", "p-plastilina.css", ["bricolage-normal-200-800"],
+                   corpo, "p-plastilina.js", three=True, lettera="d")
 
 
-# ═════════════════════════════════════════════════════════════ INDICE
+# ═════════════════════════════════════════════════════════════════ CONFRONTO
 SCHEDE = {
-    "a": [("Oggetto", "Un impianto dentale reso in 3D, fotorealistico"), ("Movimento", "Ruota, si scompone con le didascalie, la camera entra nella vite"),
-          ("Carattere", "Geist, grande, titoli a due toni"), ("Colore", "Grigio chiaro, nero, viola del marchio")],
-    "b": [("Oggetto", "Una luce di madreperla generata in tempo reale"), ("Movimento", "La luce segue il cursore e cambia tinta scorrendo; il testo si accende"),
-          ("Carattere", "Geist sottile, molto grande"), ("Colore", "Perla, lilla, pesca, vetro smerigliato")],
-    "c": [("Oggetto", "La testata di una rivista e le fotografie"), ("Movimento", "Lettere che salgono, un trittico che si apre, foto dentro le cifre"),
-          ("Carattere", "Geist maiuscolo a tutta larghezza, Geist Mono per le didascalie"), ("Colore", "Carta calda, inchiostro, viola solo nei dettagli")],
-    "d": [("Oggetto", "L'arcata del marchio, in ceramica, in 3D"), ("Movimento", "Dall'alto è il logo, poi i denti si alzano; ogni trattamento accende un dente"),
-          ("Carattere", "Geist, Geist Mono per le etichette"), ("Colore", "Bianco ceramica, ombre morbide, un dente viola")],
+    "a": [("Carattere", "Geist, un solo grottesco, titoli a due toni"), ("Colore", "Grigio chiaro, nero, viola del marchio"),
+          ("Navigazione", "Barra in alto con menu a tendina, barra delle azioni sul telefono"),
+          ("Movimento", "L'impianto in 3D gira e si scompone mentre si scorre"), ("Forme", "Riquadri arrotondati a griglia, foto dello studio")],
+    "b": [("Carattere", "Instrument Serif per i titoli, Hanken Grotesk leggero per il testo"), ("Colore", "Madreperla che cambia, nessun colore d'accento"),
+          ("Navigazione", "Una capsula di vetro sospesa al centro; menu a tutto schermo"),
+          ("Movimento", "Luce che segue il cursore, titoli che emergono sfocati, testo che si accende"), ("Forme", "Cerchi, vetro smerigliato, asse centrale")],
+    "c": [("Carattere", "Archivo a larghezza variabile, IBM Plex Mono per i dati"), ("Colore", "Carta, nero, arancio internazionale"),
+          ("Navigazione", "Testata con voci numerate e striscia di notizie; indice arancio a tutto schermo"),
+          ("Movimento", "Le righe del titolo si allargano scorrendo, il ritratto segue il cursore"), ("Forme", "Angoli vivi, filetti spessi, tabelle, provini a contatto")],
+    "d": [("Carattere", "Bricolage Grotesque, grasso e rotondo"), ("Colore", "Sei pastelli pieni su crema, contorni neri"),
+          ("Navigazione", "Barra a pillola in alto; sul telefono una barra di 4 tasti in basso"),
+          ("Movimento", "Denti che cadono e rimbalzano, si schiacciano al tocco; carte lanciate come adesivi"), ("Forme", "Adesivi storti, fumetti, bollini, onde")],
 }
 
 
 def indice():
-    out = _testa("Proposte per la home | Studio Piccardo",
-                 "Quattro direzioni per la home dello Studio Piccardo, da confrontare.",
-                 "p-indice.css", "proposte/index.html")
-    out = out.replace('<body class="">', '<body class="pi">', 1)
-    out += f'''<main id="main" class="pi-main">
-<header class="pi-testa">
-  <a class="pi-marchio" href="../index.html">{marchio("", attivo=4)}<span>Piccardo</span></a>
-  <p class="pi-occhiello">Studio odontoiatrico · Home · 4 direzioni</p>
-  <h1 class="pi-h1">4 direzioni per la home.</h1>
-  <p class="pi-sub">Stessi contenuti, stesse pagine interne, quattro modi di presentarli. Ogni proposta si apre ed è navigabile:
-  in basso c'è sempre la barra per passare da una all'altra.</p>
-</header>
-<ol class="pi-lista">'''
+    righe = ""
     for k, nome, href, desc in PROPOSTE:
         voci = "".join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in SCHEDE[k])
-        out += f'''
+        righe += f'''
 <li class="pi-p">
   <a class="pi-p__img" href="{href}" aria-label="Apri la proposta {k.upper()}, {nome}"><img src="../assets/img/proposte/{k}.webp" alt="" width="1440" height="900" loading="lazy"></a>
   <div class="pi-p__testo">
@@ -358,8 +439,20 @@ def indice():
     <h2 class="pi-p__t">{nome}</h2>
     <p class="pi-p__d">{desc}</p>
     <dl class="pi-p__dl">{voci}</dl>
-    <a class="pi-btn" href="{href}">Apri la proposta {k.upper()} {ico('freccia')}</a>
+    <a class="pi-btn" href="{href}">Apri la proposta {k.upper()} {FRECCIA}</a>
   </div>
 </li>'''
-    out += '\n</ol>\n</main>\n</body>\n</html>'
-    return out
+    corpo = f'''<main id="main" class="pi-main">
+<header class="pi-testa">
+  <a class="pi-marchio" href="../index.html">{marchio("", attivo=4)}<span>Piccardo</span></a>
+  <p class="pi-occhiello">Studio odontoiatrico · Home · 4 direzioni</p>
+  <h1 class="pi-h1">4 direzioni per la home.</h1>
+  <p class="pi-sub">Quattro sistemi diversi: caratteri, colori, navigazione, forme e movimento cambiano da una all'altra.
+  Restano uguali solo i contenuti e le pagine interne. Ogni proposta si apre ed è navigabile; in basso c'è la barra per passare dall'una all'altra.</p>
+</header>
+<ol class="pi-lista">{righe}
+</ol>
+</main>'''
+    return _pagina("pi", "Proposte per la home | Studio Piccardo",
+                   "Quattro direzioni per la home dello Studio Piccardo, da confrontare.",
+                   "proposte/index.html", "p-indice.css", ["hanken-normal-300-700"], corpo, "p-indice.js")

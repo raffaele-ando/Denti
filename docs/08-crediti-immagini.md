@@ -64,3 +64,9 @@ scaricato. La luce viene dalla mappa HDR `studio_small_09` di Poly Haven
 (https://polyhaven.com/a/studio_small_09), licenza CC0, salvata in
 `assets/hdri/studio_small_09_1k.hdr`. `assets/img/impianto.webp` è un
 fotogramma della stessa scena.
+
+## Caratteri delle proposte
+
+In `assets/fonts/p/`, da Google Fonts, tutti con licenza SIL Open Font
+License 1.1: Instrument Serif, Hanken Grotesk, Archivo, IBM Plex Mono,
+Bricolage Grotesque. Sono serviti dal sito, senza richieste a Google.

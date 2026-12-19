@@ -21,12 +21,12 @@ void main(){
   float d = length(p - m);
   p -= (p - m) * .22 * exp(-d * d * 7.);           // lente
   float t = uT * .035;
-  p *= .8 + uS * .15;
+  p *= .8 + uS * .04;
   vec2 q = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t));
   vec2 r = vec2(fbm(p + 3.2 * q + vec2(1.7, 9.2) + t * 1.4), fbm(p + 3.2 * q + vec2(8.3, 2.8) - t));
   float f = fbm(p + 2.6 * r);
   // film sottile: la tinta dipende dallo "spessore" f
-  vec3 iri = .5 + .5 * cos(6.2831 * (vec3(.0, .14, .3) + f * 1.25 + r.y * .4 + uS * .25));
+  vec3 iri = .5 + .5 * cos(6.2831 * (vec3(.0, .14, .3) + f * 1.25 + r.y * .4 + uS * .1));
   iri = mix(vec3(dot(iri, vec3(.333))), iri, .8);       // tinte pallide, non sature
   vec3 perla = vec3(.957, .95, .94);
   float k = .16 + .32 * smoothstep(.38, .85, f);
@@ -74,74 +74,62 @@ function luce(canvas) {
 }
 
 function avvia() {
-  const L = luce($('.pl-luce'));
+  const L = luce($('.bl-luce'));
+
+  // menu a tutto schermo sul telefono
+  const btn = $('.bl-capsula__menu'), menu = $('#bl-menu');
+  btn?.addEventListener('click', () => {
+    const aperto = menu.hidden; menu.hidden = !aperto; btn.setAttribute('aria-expanded', String(aperto));
+    btn.textContent = aperto ? 'Chiudi' : 'Menu'; document.body.style.overflow = aperto ? 'hidden' : '';
+  });
+
+  // recensioni: una alla volta, con i punti
+  const cit = $$('.bl-cit'), punti = $$('.bl-punti button');
+  let k = 0, timer;
+  const mostra = i => { cit[k].classList.remove('is-on'); punti[k].removeAttribute('aria-current');
+    k = i; cit[k].classList.add('is-on'); punti[k].setAttribute('aria-current', 'true'); };
+  const giro = () => { clearInterval(timer); if (!RIDOTTO) timer = setInterval(() => mostra((k + 1) % cit.length), 6000); };
+  punti.forEach((p, i) => p.addEventListener('click', () => { mostra(i); giro(); }));
+  if (cit.length) giro();
+
   const { gsap, ScrollTrigger, Lenis } = window;
-  if (!gsap || !ScrollTrigger || RIDOTTO) { $$('.pl-accendi').forEach(p => p.classList.add('tutto')); return; }
+  if (!gsap || !ScrollTrigger || RIDOTTO) return;
   gsap.registerPlugin(ScrollTrigger);
-  const lenis = Lenis ? new Lenis({ lerp: .085 }) : null;
+  const lenis = Lenis ? new Lenis({ lerp: .075 }) : null;
   if (lenis) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
 
-  // la tinta della luce segue lo scorrimento di tutta la pagina
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: st => L?.scorri(st.progress * 2.2) });
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: st => L?.scorri(st.progress * 1.6) });
 
-  // hero: le righe salgono, la colonna e la base entrano
-  $$('.pl-riga').forEach(r => { const s = document.createElement('span'); s.innerHTML = r.innerHTML; r.innerHTML = ''; r.appendChild(s); });
-  gsap.from('.pl-riga > span', { yPercent: 105, duration: 1.4, ease: 'expo.out', stagger: .09, delay: .15 });
-  gsap.from(['.pl-hero__col', '.pl-hero__base'], { opacity: 0, y: 20, duration: 1.2, ease: 'expo.out', stagger: .1, delay: .6 });
-  gsap.to('.pl-hero__t', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.pl-hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // apertura: il titolo emerge sfocato, la perla si gonfia
+  gsap.from('.bl-h1 span', { opacity: 0, y: 40, filter: 'blur(14px)', duration: 2, ease: 'expo.out', stagger: .18, delay: .2 });
+  gsap.from(['.bl-hero .bl-sopra', '.bl-hero__sub', '.bl-azioni'], { opacity: 0, y: 16, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .8 });
+  gsap.from('.bl-perla', { scale: .6, opacity: 0, duration: 2.6, ease: 'expo.out' });
+  gsap.from('.bl-capsula', { y: -40, opacity: 0, duration: 1.4, ease: 'expo.out', delay: .5 });
+  gsap.to('.bl-perla', { yPercent: 30, scale: 1.25, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.bl-hero', start: 'top top', end: 'bottom top', scrub: true } });
 
-  // il testo si accende parola per parola, e la luce si calma
-  $$('.pl-accendi').forEach(p => {
+  // il testo si accende parola per parola, la luce si calma
+  $$('.bl-accendi').forEach(p => {
     const parole = p.textContent.trim().split(/\s+/);
     p.innerHTML = parole.map(w => `<span class="pp">${w}</span>`).join(' ');
     const pp = $$('.pp', p);
-    ScrollTrigger.create({ trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true,
-      onUpdate: st => { const k = Math.round(st.progress * pp.length); pp.forEach((s, i) => s.classList.toggle('on', i < k)); } });
-    ScrollTrigger.create({ trigger: p, start: 'top 90%', end: 'bottom top', onToggle: st => L?.calma(st.isActive ? .55 : 0) });
+    ScrollTrigger.create({ trigger: p, start: 'top 78%', end: 'bottom 40%', scrub: true,
+      onUpdate: st => { const n = Math.round(st.progress * pp.length); pp.forEach((s, i) => s.classList.toggle('on', i < n)); } });
+    ScrollTrigger.create({ trigger: p, start: 'top 90%', end: 'bottom top', onToggle: st => L?.calma(st.isActive ? .5 : 0) });
   });
 
-  // numeri: entrano dal basso, con il conteggio
-  $$('.pl-num').forEach((c, i) => {
-    gsap.from(c, { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', delay: i * .08, scrollTrigger: { trigger: '.pl-numeri', start: 'top 85%' } });
-    const b = $('b', c), testo = b.firstChild.textContent;
-    const fine = parseFloat(testo.replace('.', '').replace(':', '.'));
-    if (/^\d+$/.test(testo.replace('.', ''))) {
-      const o = { v: 0 };
-      gsap.to(o, { v: fine, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: '.pl-numeri', start: 'top 80%' },
-        onUpdate: () => { b.firstChild.textContent = Math.round(o.v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); } });
-    }
-  });
+  // titoli e blocchi che emergono sfocati
+  $$('.bl-h2, .bl-numeri li, .bl-tre li, .bl-oblo').forEach(el => gsap.from(el, { opacity: 0, y: 40, filter: 'blur(10px)', duration: 1.6, ease: 'expo.out',
+    scrollTrigger: { trigger: el, start: 'top 88%' } }));
+  // i cerchi arrivano a onda
+  gsap.from('.bl-cerchio', { opacity: 0, y: 60, scale: .85, duration: 1.4, ease: 'expo.out', stagger: { each: .06, from: 'center' },
+    scrollTrigger: { trigger: '.bl-cerchi', start: 'top 85%' } });
 
-  // trattamenti: la fila scorre in orizzontale mentre si scende
-  const fila = $('.pl-tratt__fila'), sez = $('.pl-tratt');
-  if (fila && matchMedia('(min-width: 901px)').matches) {
-    const via = () => fila.scrollWidth - innerWidth;
-    gsap.to(fila, { x: () => -via(), ease: 'none',
-      scrollTrigger: { trigger: sez, start: 'top top', end: () => '+=' + via(), pin: true, scrub: .8, invalidateOnRefresh: true } });
-  }
-  $$('[data-inclina]').forEach(c => {
-    c.addEventListener('pointermove', e => {
-      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      c.style.setProperty('--ry', `${(x - .5) * 12}deg`); c.style.setProperty('--rx', `${(.5 - y) * 10}deg`);
-      c.style.setProperty('--gx', `${x * 100}%`); c.style.setProperty('--gy', `${y * 100}%`);
-    });
-    c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
-  });
-
-  gsap.from('.pl-sed > *', { y: 60, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: '.pl-sed', start: 'top 80%' } });
-  gsap.from('.pl-fine__t', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.pl-fine', start: 'top 75%' } });
-
-  // cursore ad anello e pulsanti magnetici
+  // cursore ad anello
   if (PUNTATORE) {
-    const c = document.createElement('div'); c.className = 'pl-cursore'; document.body.appendChild(c);
-    const x = gsap.quickTo(c, 'x', { duration: .45, ease: 'power3' }), y = gsap.quickTo(c, 'y', { duration: .45, ease: 'power3' });
+    const c = document.createElement('div'); c.className = 'bl-cursore'; document.body.appendChild(c);
+    const x = gsap.quickTo(c, 'x', { duration: .5, ease: 'power3' }), y = gsap.quickTo(c, 'y', { duration: .5, ease: 'power3' });
     addEventListener('pointermove', e => { c.classList.add('is-mosso'); x(e.clientX); y(e.clientY); });
     document.addEventListener('pointerover', e => c.classList.toggle('is-grande', !!e.target.closest('a, button')));
-    $$('[data-magnete]').forEach(b => {
-      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect();
-        gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .22, y: (e.clientY - r.top - r.height / 2) * .32, duration: .4, ease: 'power3' }); });
-      b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: .8, ease: 'elastic.out(1, .4)' }));
-    });
   }
   addEventListener('load', () => ScrollTrigger.refresh());
 }

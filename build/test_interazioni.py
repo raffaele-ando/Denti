@@ -134,8 +134,8 @@ with sync_playwright() as p:
     pg.close()
 
     # ── proposte di direzione ─────────────────────────────────────
-    for u, sel in [("proposte/index.html", ".pi-p"), ("proposte/luce.html", ".pl-carta"),
-                   ("proposte/editoriale.html", ".pe-voce"), ("proposte/arcata.html", ".pa-t")]:
+    for u, sel in [("proposte/index.html", ".pi-p"), ("proposte/luce.html", ".bl-cerchio"),
+                   ("proposte/stampa.html", ".cs-tabella tbody tr"), ("proposte/plastilina.html", ".dp-carta")]:
         pg = b.new_page(viewport={"width": 1440, "height": 900})
         errori = []
         pg.on("pageerror", lambda e: errori.append(str(e)))
@@ -146,6 +146,9 @@ with sync_playwright() as p:
         if u != "proposte/index.html":
             check(f"{u}: barra per cambiare proposta", pg.locator(".cambia a").count() == 5)
             check(f"{u}: fuori dai motori di ricerca", pg.locator('meta[name="robots"][content="noindex"]').count() == 1)
+        if u != "proposte/index.html":
+            css = pg.evaluate("Array.from(document.styleSheets).map(s => s.href || '').join(' ')")
+            check(f"{u}: non usa lo stile del sito attuale", "components.css" not in css and "base.css" not in css)
         pg.close()
 
     # ── accessibilità di base su tutte le pagine ───────────────

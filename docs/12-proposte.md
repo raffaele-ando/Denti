@@ -1,24 +1,29 @@
 # Proposte di direzione per la home
 
-Quattro home complete, con gli stessi contenuti verificati, da mostrare allo
-studio. Le pagine interne sono le stesse per tutte. Confronto in
-`site/proposte/index.html`; in fondo a ogni proposta una barra porta alle
-altre. Le pagine delle proposte hanno `noindex` e non sono nella sitemap.
+Quattro home complete con gli stessi contenuti verificati. Ogni proposta è un
+sistema visivo a sé: caratteri, colori, navigazione (header, menu sul
+telefono, footer), forme e movimento sono diversi. Le proposte B, C e D non
+caricano né `base.css` né `components.css` né `app.js`: hanno un azzeramento
+minimo (`p-reset.css`), i loro caratteri (`p-fonts.css`) e il loro foglio di
+stile. In comune hanno solo i testi e i link alle pagine interne.
 
-| | Nome | File | Idea |
-|---|---|---|---|
-| A | Oggetto | `index.html` | L'impianto in 3D come in una pagina prodotto (vedi `11-identita.md`). |
-| B | Luce | `proposte/luce.html` | Shader WebGL di madreperla dietro tutta la pagina, pannelli in vetro smerigliato, testo che si accende parola per parola, trattamenti in una fila orizzontale con le carte che si inclinano. |
-| C | Editoriale | `proposte/editoriale.html` | Impaginato da rivista: griglia di 12 colonne a vista, testata a tutta larghezza, sezioni numerate, trittico che si apre, la foto dentro le cifre di «4.000», le stanze dello studio in fila, ritratti come figure. |
-| D | Arcata | `proposte/arcata.html` | Il marchio in 3D: 14 denti in ceramica su un ferro di cavallo. Dall'alto sono il logo, poi si alzano e la camera gira attorno; ogni trattamento accende un dente, il dente sotto il cursore si solleva e porta alla sua pagina. |
+Confronto in `site/proposte/index.html`; in fondo a ogni proposta una barra
+porta alle altre. Le pagine hanno `noindex` e non sono nella sitemap.
 
-Codice: `build/proposte.py` (HTML), `site/assets/css/p-*.css`,
-`site/assets/js/p-luce.js`, `p-edit.js`, `p-arcata.js`. Le anteprime in
-`site/assets/img/proposte/` sono screenshot delle pagine a 1440×900.
+| | Nome | File | Caratteri | Colore | Navigazione | Movimento |
+|---|---|---|---|---|---|---|
+| A | Oggetto | `index.html` | Geist | grigio chiaro, nero, viola | barra in alto con menu a tendina | impianto 3D che si scompone |
+| B | Luce | `proposte/luce.html` | Instrument Serif + Hanken Grotesk | madreperla generata (WebGL), nessun accento | capsula di vetro al centro, menu a tutto schermo | luce che segue il cursore, titoli che emergono sfocati, testo che si accende |
+| C | Stampa | `proposte/stampa.html` | Archivo a larghezza variabile + IBM Plex Mono | carta, nero, arancio internazionale | testata con voci numerate e striscia di notizie, indice arancio | righe del titolo che si allargano scorrendo, ritratti che seguono il cursore |
+| D | Plastilina | `proposte/plastilina.html` | Bricolage Grotesque | sei pastelli su crema, contorni neri | barra a pillola; sul telefono 4 tasti in basso | denti 3D che cadono e rimbalzano, si girano trascinando, si schiacciano al tocco |
 
-Tutte reggono senza JavaScript (testo e immagini restano), con il movimento
-ridotto (niente scorrimento animato) e, per B e D, senza WebGL (B resta su
-fondo perla, D mostra il marchio in SVG e l'elenco dei trattamenti).
+Codice: `build/proposte.py`; `site/assets/css/p-*.css`;
+`site/assets/js/p-luce.js`, `p-stampa.js`, `p-plastilina.js`, `p-indice.js`;
+caratteri in `site/assets/fonts/p/`. Anteprime in `site/assets/img/proposte/`.
 
-Quando lo studio sceglie, la proposta scelta diventa `index.html` e le altre
-si tolgono con la cartella `proposte/`.
+Senza JavaScript i contenuti restano tutti; con il movimento ridotto non ci
+sono animazioni di scorrimento; senza WebGL B resta su fondo perla e D mostra
+il marchio in SVG.
+
+Quando lo studio sceglie, la proposta diventa la home e il suo sistema va
+esteso alle pagine interne; la cartella `proposte/` si toglie.

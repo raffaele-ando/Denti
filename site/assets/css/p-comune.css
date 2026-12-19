@@ -9,4 +9,4 @@
 .cambia a[aria-current] { background: #fff; color: #121216; }
 .cambia a[aria-current] b { color: #121216; }
 .cambia__tutte { border-right: 1px solid rgba(255,255,255,.18); border-radius: 999px 0 0 999px !important; }
-@media (max-width: 900px) { .cambia { bottom: calc(4.5rem + 8px); max-width: calc(100vw - 16px); overflow-x: auto; } .cambia a { padding: .5em .7em; } }
+@media (max-width: 900px) { .cambia { bottom: 12px; max-width: calc(100vw - 16px); overflow-x: auto; } .cambia a { padding: .5em .7em; } }

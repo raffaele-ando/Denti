@@ -1,5 +1,5 @@
 /* Pagina di confronto delle proposte. */
-.pi { background: #0E0F12; color: #F3F3F5; }
+.pi { background: #0E0F12; color: #F3F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif; --sans: 'Hanken Grotesk', system-ui, sans-serif; --mono: ui-monospace, monospace; --gutter: clamp(16px, 4vw, 56px); --ease: cubic-bezier(.2,.8,.2,1); }
 .pi-main { padding: clamp(2rem, 5vw, 4rem) var(--gutter) 6rem; max-width: 1400px; margin: 0 auto; }
 .pi-marchio { display: inline-flex; align-items: center; gap: .6rem; color: #fff; font-weight: 600; letter-spacing: -.03em; font-size: 1.15rem; }
 .pi-marchio svg { width: 34px; height: 34px; }
