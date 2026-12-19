@@ -888,7 +888,7 @@ dict(
         ("Mi si è staccata una corona: cosa faccio?",
          "Conservala, portala con te e chiama lo studio: la ricementa il dentista."),
         ("Dove posso parcheggiare?",
-         "Lo studio ha 3 posti auto gratuiti, attigui allo studio, che si prenotano in segreteria di persona o per telefono; hanno la precedenza i pazienti con disabilità o con bambini piccoli. Ci sono parcheggi a pagamento in via Maragliano, in via Malta e in piazza della Vittoria. La stazione Brignole è a 5 minuti a piedi."),
+         "Lo studio ha 3 posti auto gratuiti, attigui allo studio, che si prenotano in segreteria di persona o per telefono; hanno la precedenza i pazienti con disabilità o con bambini piccoli. Ci sono parcheggi a pagamento in via Maragliano, in via Malta e in piazza della Vittoria. La stazione Brignole è a 670 metri a piedi."),
     ],
     correlati=["chirurgia-orale", "cure-conservative", "paura-del-dentista"],
 ),
