@@ -111,7 +111,7 @@ def trattamento(t):
     m = TEAM_BY_SLUG[t["clinico"]]
     blocchi = "".join(f'<h3>{tit}</h3><p>{txt}</p>' for tit, txt in t["intro"])
     p0 = t["prezzi"][0] if t.get("prezzi") else None
-    prezzo_aside = (f'<div class="aside-card__price"><span>{p0[0]}</span><b>{p0[1]} €</b></div>'
+    prezzo_aside = (f'<div class="aside-card__price"><span>{p0[0]}</span><b>{p0[1].replace(" / mese", " € / mese") if "/" in p0[1] else p0[1] + " €"}</b></div>'
                     if p0 else "")
     out += f'''
 <section class="section">
@@ -238,7 +238,7 @@ def trattamento(t):
 
     # ── prezzo
     righe = "".join(
-        f'<div class="tariff-row"><span class="tariff-row__n">{n}</span><span class="tariff-row__p">{p} €</span></div>'
+        f'<div class="tariff-row"><span class="tariff-row__n">{n}</span><span class="tariff-row__p">{p.replace(" / mese", " € / mese") if "/" in p else p + " €"}</span></div>'
         for n, p in t["prezzi"]
     )
     nota = f'<div class="ribbon mt-6">{ico("euro")}<span>{t["prezzo_nota"]}</span></div>' if t.get("prezzo_nota") else ""
@@ -249,7 +249,7 @@ def trattamento(t):
       <span class="eyebrow">Prezzo</span>
       <h2 class="mt-4">Quanto costa</h2>
       <p class="lead mt-6">Dopo la prima visita ricevi un preventivo scritto con le lavorazioni
-      una per una, i tempi previsti e il totale, alle cifre del tariffario pubblico.</p>
+      una per una e i prezzi del tariffario.</p>
       {nota}
       <div class="mt-8 row gap-3">
         <a class="btn" href="{r}prezzi.html">Tariffario completo</a>
@@ -272,7 +272,7 @@ def trattamento(t):
   <div class="wrap" style="max-width:56rem">
     <div class="section-head" data-reveal>
       <span class="eyebrow">Domande frequenti</span>
-      <h2 class="mt-4">Le domande che ci fanno più spesso</h2>
+      <h2 class="mt-4">Domande frequenti</h2>
     </div>
     <div class="acc" data-single data-reveal>{faq}</div>
   </div>
@@ -344,7 +344,7 @@ STUDIO_SEZIONI = [
          dati=[("TAC 3D", "Cone Beam"), ("−80%", "dose di radiazioni"), ("Digitali", "tutti gli apparecchi")],
          foto=("sala-raggi-ampia", "La sala raggi dello studio, con la TAC Cone Beam e l'ortopantomografo",
                "La sala raggi.", 720, 362)),
-    dict(id="zone-operative", occhiello="Zone operative", titolo="Tre poltrone operative",
+    dict(id="zone-operative", occhiello="Zone operative", titolo="3 zone operative",
          testo="""<p>Lo studio ha tre zone operative, ciascuna con il suo riunito. Il gruppo di continuità
          e la sala macchine, descritti più sotto, servono tutte e tre.</p>""",
          dati=[],
@@ -363,7 +363,7 @@ STUDIO_SEZIONI = [
          diagramma="sterilizzazione",
          foto=("sterilizzazione", "Un'autoclave nella sala di sterilizzazione dello studio, con il protocollo appeso accanto",
                "La sala di sterilizzazione.", 460, 358)),
-    dict(id="laboratorio", occhiello="Laboratorio", titolo="Il laboratorio odontotecnico è dentro lo studio",
+    dict(id="laboratorio", occhiello="Laboratorio", titolo="Il laboratorio odontotecnico interno",
          testo="""<p>Nel laboratorio interno si realizzano alcuni manufatti protesici e si riparano le
          protesi, anche subito. Alcune lavorazioni si fanno con il paziente in studio, così il dentista e
          l'odontotecnico possono controllare insieme il lavoro. Il Dott. Piccardo, prima della laurea in
@@ -385,7 +385,7 @@ STUDIO_SEZIONI = [
                        "Il defibrillatore.", 230, 307),
                       ("carrello-emergenze", "Il carrello delle emergenze con le scatole dei farmaci",
                        "Il carrello dei farmaci.", 224, 204)]),
-    dict(id="continuita", occhiello="Sala macchine", titolo="Se manca la corrente, l'UPS regge due ore",
+    dict(id="continuita", occhiello="Sala macchine", titolo="Se manca la corrente, l'UPS regge 2 ore",
          testo="""<p>Nella sala macchine, nelle cantine sotto lo studio, ci sono più compressori e aspiratori:
          se uno si guasta, lavora l'altro. Il gruppo di continuità UPS entra in funzione da solo in caso di
          black-out ed eroga 10 kW per due ore, il tempo per concludere qualunque intervento.</p>""",
@@ -412,7 +412,7 @@ STUDIO_SEZIONI = [
          dati=[("150 €", "per lo spostamento")],
          foto=("unita-portatile", "Il riunito portatile nella sua valigia, aperto",
                "Il riunito portatile.", 385, 575)),
-    dict(id="parcheggio", occhiello="Parcheggio", titolo="Tre posti auto gratuiti, su prenotazione",
+    dict(id="parcheggio", occhiello="Parcheggio", titolo="3 posti auto gratuiti, su prenotazione",
          testo="""<p>Accanto allo studio ci sono tre posti auto gratuiti per i pazienti. Si prenotano in
          segreteria, di persona o al telefono, e la precedenza va a chi ha una disabilità o bambini piccoli.</p>
          <p>Nelle vicinanze ci sono parcheggi a pagamento in Via Maragliano, in Via Malta e in Piazza della
@@ -536,8 +536,7 @@ def team():
     <span class="eyebrow" data-reveal>L'équipe</span>
     <h1 class="mt-4" data-reveal style="--d:60ms">L'équipe dello studio</h1>
     <p class="lead mt-6" data-reveal style="--d:120ms">Cinque odontoiatri e due igienisti dentali,
-    ciascuno con la sua disciplina. Apri una scheda per leggere il curriculum: lauree, master e
-    specializzazioni, con l'ateneo e l'anno.</p>
+    ciascuno con la sua disciplina.</p>
   </div>
 </section>
 

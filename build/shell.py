@@ -236,11 +236,12 @@ def footer(depth):
     <div>
       <h5>Lo studio</h5>
       <ul>
-        <li><a href="{r}studio.html">Tecnologia e ambienti</a></li>
+        <li><a href="{r}studio.html#tecnologia">Sala raggi e TAC</a></li>
         <li><a href="{r}studio.html#sterilizzazione">Sterilizzazione</a></li>
         <li><a href="{r}studio.html#laboratorio">Laboratorio interno</a></li>
-        <li><a href="{r}studio.html#sicurezza">Sicurezza e emergenze</a></li>
+        <li><a href="{r}studio.html#sicurezza">Emergenze mediche</a></li>
         <li><a href="{r}studio.html#accessibilita">Accessibilità</a></li>
+        <li><a href="{r}studio.html#domicilio">Visite a domicilio</a></li>
         <li><a href="{r}team.html">Il team</a></li>
         <li><a href="{r}recensioni.html">Recensioni</a></li>
       </ul>

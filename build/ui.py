@@ -289,8 +289,8 @@ def diagramma(tipo):
         # nell'ultimo riquadro la posizione iniziale resta in filigrana: senza
         # il termine di paragone il lettore non può misurare lo spostamento.
         import math
-        eti = [("Situazione iniziale", "il ClinCheck la fotografa"), ("Mascherina 1", "prime settimane"),
-               ("A metà percorso", "circa venti mascherine"), ("Risultato", "e contenzione")]
+        eti = [("Situazione iniziale", "rilevata con l'impronta"), ("Mascherina 1", "prime settimane"),
+               ("A metà percorso", "le mascherine successive"), ("Risultato", "e contenzione")]
         s = ('<svg class="dg" viewBox="0 0 512 168" role="img" aria-label="Progressione '
              'dell\'allineamento con le mascherine trasparenti">' + _STILE_DIAG)
 
@@ -359,7 +359,7 @@ def diagramma(tipo):
         s += '<circle class="dg-pop" cx="276" cy="152" r="4" fill="#2A7CBF"/>'
         s += '<g class="dg-pop"><rect x="286" y="16" width="128" height="24" rx="12" fill="#FBEEED"/><text class="dg-cap" x="298" y="31" fill="#C4342E">Senza sedazione</text></g>'
         s += '<g class="dg-pop"><rect x="286" y="140" width="120" height="24" rx="12" fill="#DBEAF7"/><text class="dg-cap" x="298" y="155" fill="#134B7A">Con sedazione</text></g>'
-        s += '<text class="dg-lbl" x="46" y="206" fill="#74838F">Rappresentazione qualitativa dell\'esperienza riferita dai pazienti.</text>'
+        s += '<text class="dg-lbl" x="46" y="206" fill="#74838F">Schema illustrativo, non una misura.</text>'
         s += '</svg>'
         return s
 
@@ -379,7 +379,7 @@ def diagramma(tipo):
             if i == 3:
                 s += f'<circle class="dg-pop" cx="{x+59}" cy="112" r="7" fill="#C4342E" opacity=".35"/>'
             lab = ["Smalto", "Dentina", "Polpa", "Ascesso"][i]
-            cost = ["controllo", "130 €", "310 € + corona", "estrazione o 1.540 €"][i]
+            cost = ["controllo", "130 €", "310 € + corona", "estrazione o 1.810 €"][i]
             s += f'<text class="dg-n" x="{x+10}" y="140">0{i+1}</text>'
             s += f'<text class="dg-lbl" x="{x+28}" y="140">{lab}</text>'
             s += f'<text class="dg-lbl" x="{x+10}" y="156" fill="#74838F">{cost}</text>'
@@ -453,7 +453,7 @@ def diagramma(tipo):
         # Quattro silhouette diverse: il dente, il reticolo, il disco di zirconia
         # da cui la corona viene ricavata, la corona in bocca. Il terzo riquadro
         # è il salto percettivo che tiene insieme la sequenza.
-        fasi = [("Scansione", "impronta digitale"), ("CAD", "progettazione 3D"),
+        fasi = [("Impronta", "del dente preparato"), ("CAD", "progettazione 3D"),
                 ("CAM", "fresatura in zirconia"), ("Prova", "e cementazione")]
         s = ('<svg class="dg" viewBox="0 0 512 168" role="img" aria-label="Dal dente al manufatto '
              'protesico con flusso digitale">' + _STILE_DIAG)
@@ -509,13 +509,13 @@ def diagramma(tipo):
         return s
 
     if tipo == "prevenzione":
-        val = [200, 160, 1080, 1540]
+        val = [200, 160, 1080, 1810]
         lab = ["Igiene x2 / anno", "Otturazione", "Devitalizz. + corona", "Impianto + corona"]
         s = '<svg class="dg" viewBox="0 0 512 190" role="img" aria-label="Confronto dei costi: prevenzione contro trattamento tardivo">' + _STILE_DIAG
         base, hmax = 150, 108
         for i, v in enumerate(val):
             x = 44 + i * 116
-            h = max(10, v / 1540 * hmax)
+            h = max(10, v / 1810 * hmax)
             col = "#2A7CBF" if i == 0 else ("#8FA9A1" if i == 1 else "#C4342E")
             op = "1" if i == 0 else (".55" if i == 1 else ".8")
             s += (f'<rect class="dg-grow" x="{x}" y="{base-h:.0f}" width="62" height="{h:.0f}" rx="5" '
@@ -523,7 +523,7 @@ def diagramma(tipo):
             s += f'<text class="dg-cap" x="{x+31}" y="{base-h-8:.0f}" text-anchor="middle">{v} €</text>'
             s += f'<text class="dg-lbl" x="{x+31}" y="166" text-anchor="middle">{lab[i]}</text>'
         s += f'<line x1="30" y1="{base}" x2="490" y2="{base}" stroke="#DDD9D2" stroke-width="1.2"/>'
-        s += '<text class="dg-lbl" x="30" y="184" fill="#74838F">Prezzi reali del nostro tariffario, per singolo dente.</text>'
+        s += '<text class="dg-lbl" x="30" y="184" fill="#74838F">Prezzi del tariffario, per un dente. L\'impianto comprende il perno.</text>'
         s += '</svg>'
         return s
 
@@ -596,8 +596,8 @@ def diagramma(tipo):
         # fuori con una traiettoria di ritorno. La posizione lungo un asse comune
         # è la variabile visiva che si legge con più precisione, e qui è anche
         # la cosa che il testo vuole dire: la prima visita serve ad avvicinarsi.
-        fasi = [("Si guarda", "la poltrona è un gioco"), ("Si conta", "«quanti denti hai?»"),
-                ("Si spiega", "ai genitori, e a lui"), ("Si torna", "in un posto noto")]
+        fasi = [("Si guarda", "lo studio e la poltrona"), ("Si conta", "i denti da latte"),
+                ("Si spiega", "ai genitori"), ("Si torna", "per i controlli")]
         s = ('<svg class="dg" viewBox="0 0 512 168" role="img" aria-label="La prima visita di un '
              'bambino, passo per passo">' + _STILE_DIAG)
         for i, (t, d) in enumerate(fasi):

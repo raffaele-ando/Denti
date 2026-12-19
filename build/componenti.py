@@ -303,7 +303,7 @@ def mappa(depth=0, compatta=False):
     mezzi = f'''<ul class="ticks">
   <li>{ico('treno')}<span><b>In treno.</b> Dalla stazione Genova Brignole sono {MAPPA["metri"]} metri a piedi, circa {MAPPA["minuti"]} minuti.</span></li>
   <li>{ico('bus')}<span><b>In autobus.</b> Le linee 14, 15, 17, 18, 19, 20, 30, 33, 36, 37, 39, 40, 42, 44, 46 e 47 fermano in Via XX Settembre o in Via Macaggi.</span></li>
-  <li>{ico('auto')}<span><b>In auto.</b> Uscita Genova Ovest, poi indicazioni per Genova Centro. Nel cortile interno ci sono <b>tre posti auto gratuiti</b> per i pazienti, da chiedere in segreteria quando prenoti. Il parcheggio più vicino è quello di Piazza della Vittoria.</span></li>
+  <li>{ico('auto')}<span><b>In auto.</b> Uscita Genova Ovest, poi indicazioni per Genova Centro. Accanto allo studio ci sono tre posti auto gratuiti per i pazienti, da prenotare in segreteria. Nelle vicinanze ci sono parcheggi a pagamento in Via Maragliano, in Via Malta e in Piazza della Vittoria.</span></li>
   <li>{ico('accessibile')}<span><b>Accessibilità.</b> Dalla strada alla poltrona è tutto in piano (D.M. 236/89). Il bagno è attrezzato per persone con disabilità e ha il fasciatoio.</span></li>
 </ul>'''
     return f'''

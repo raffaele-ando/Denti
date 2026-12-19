@@ -236,7 +236,7 @@ TEAM = [
         slug="francesca-gibelli", nome="Dott.ssa Francesca Gibelli",
         ruolo="Ortodonzista · Specialista in Ortognatodonzia · Perfezionata Invisalign",
         albo="Specialista dal 2010",
-        sintesi="Specializzazione in Ortognatodonzia con 70/70 a Milano e perfezionamento universitario in tecnica Invisalign. Dal 2003 si occupa esclusivamente di ortodonzia.",
+        sintesi="Specializzata in Ortognatodonzia all'Università di Milano (70/70), con un perfezionamento universitario in tecnica Invisalign. Si occupa di ortodonzia dal 2003.",
         cv=[
             ("1998-2003", "Laurea in Odontoiatria e Protesi Dentaria, Università di Genova: 110/110 e lode, tesi sperimentale in ortodonzia"),
             ("2003", "Abilitazione all'esercizio della professione"),
