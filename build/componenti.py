@@ -7,6 +7,59 @@ from ui import ico, stelle
 from shell import rel, media_slot, wa_link, orari_lista
 
 
+# ══════════════════════════════════════════════════════ ARCATA NAVIGABILE
+# Il marchio in grande: nove denti, ognuno porta al trattamento che lo
+# riguarda. È la firma del sito: il logo che diventa un indice.
+VOCI_ARCATA = [
+    (0, "chirurgia-orale", "Chirurgia orale", "denti del giudizio"),
+    (1, "implantologia", "Implantologia", "da 770 €"),
+    (2, "protesi-e-corone", "Protesi e corone", "corona 770 €"),
+    (3, "urgenze", "Urgenze", "pazienti dello studio"),
+    (4, "estetica-del-sorriso", "Estetica", "faccette e sbiancamento"),
+    (5, "bambini", "Bambini", "prima visita 4–6 anni"),
+    (6, "cure-conservative", "Otturazioni", "da 130 €"),
+    (7, "igiene-e-prevenzione", "Igiene", "100 €"),
+    (8, "invisalign-ortodonzia", "Invisalign", "da 125 €/mese"),
+]
+
+
+def arcata_nav(depth=0):
+    from ui import ARCATA
+    r = rel(depth)
+    K, OX, OY = 9, 320 - 20 * 9, 40
+    ys = [104, 176, 246, 314]             # righe delle etichette, uguali ai due lati
+    denti, etichette, legenda = "", "", ""
+    for (i, slug, nome, nota), (x, y, ang, w, d) in zip(VOCI_ARCATA, ARCATA):
+        cx, cy = OX + x * K, OY + y * K
+        if i == 4:
+            leader = f'M{cx:.0f},{cy + d * K / 2 + 5:.0f} L{cx:.0f},{cy + 50:.0f}'
+            tx, ty, anc = cx, cy + 70, "middle"
+        else:
+            sx = -1 if i < 4 else 1
+            ly = ys[i] if i < 4 else ys[8 - i]
+            bordo = cx + sx * (w * K / 2 + 5)
+            col = 150 if i < 4 else 490
+            fine = 136 if i < 4 else 504
+            leader = f'M{bordo:.0f},{cy:.0f} L{col},{ly:.0f} L{fine},{ly:.0f}'
+            tx, ty, anc = (128 if i < 4 else 512), ly + 5, ("end" if i < 4 else "start")
+        etichette += (f'<a href="{r}trattamenti/{slug}.html" class="an-lbl" style="--i:{i}">'
+                      f'<path class="an-leader" d="{leader}" pathLength="1"/>'
+                      f'<text x="{tx:.0f}" y="{ty:.0f}" text-anchor="{anc}" class="an-nome">{nome}</text>'
+                      f'<text x="{tx:.0f}" y="{ty + 19:.0f}" text-anchor="{anc}" class="an-nota">{nota}</text></a>')
+        denti += (f'<a href="{r}trattamenti/{slug}.html" class="an-dente" style="--i:{i}" aria-label="{nome}: {nota}">'
+                  f'<rect x="{-w * K / 2:.1f}" y="{-d * K / 2:.1f}" width="{w * K:.1f}" height="{d * K:.1f}" rx="9" '
+                  f'transform="translate({cx:.1f} {cy:.1f}) rotate({ang:.1f})"/>'
+                  f'<text x="{cx:.1f}" y="{cy + 5:.1f}" text-anchor="middle" class="an-n">{i + 1}</text></a>')
+        legenda += f'<li><a href="{r}trattamenti/{slug}.html"><span>{i + 1}</span>{nome}</a></li>'
+    return f'''<div class="arcata-nav" data-reveal>
+  <svg viewBox="0 0 640 420" role="group" aria-label="I trattamenti, dente per dente">
+    <g class="an-labels" aria-hidden="true">{etichette}</g>
+    {denti}
+  </svg>
+  <ol class="arcata-nav__legenda">{legenda}</ol>
+</div>'''
+
+
 # ═══════════════════════════════════════════════════════ SCHEDA TRATTAMENTO
 def tcard(t, depth=0, h="h3"):
     """Scheda di un trattamento con fotografia, nome, una riga e il prezzo."""

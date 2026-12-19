@@ -101,15 +101,15 @@ def metri_per_px():
 
 
 # ── stile ────────────────────────────────────────────────────────────────
-FONDO = (239, 235, 227)
-VERDE = (220, 228, 210)
-FERROVIA_AREA = (230, 226, 218)
-PIAZZA = (246, 243, 237)
-EDIFICIO = (226, 219, 207)
-EDIFICIO_BORDO = (214, 206, 193)
+FONDO = (238, 240, 243)
+VERDE = (221, 230, 224)
+FERROVIA_AREA = (231, 233, 237)
+PIAZZA = (246, 247, 249)
+EDIFICIO = (225, 228, 233)
+EDIFICIO_BORDO = (211, 215, 222)
 STRADA = (255, 255, 255)
-BORDO = (216, 208, 195)
-BINARI = (184, 177, 166)
+BORDO = (210, 214, 221)
+BINARI = (170, 176, 186)
 
 LARGHEZZE = {  # pixel a 1600 di larghezza
     "primary": 15, "primary_link": 11, "secondary": 13, "tertiary": 11,

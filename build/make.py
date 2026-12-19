@@ -31,36 +31,25 @@ def scrivi(percorso, contenuto):
 
 # ═════════════════════════════════════════════════════════════════ MARCHIO
 def favicon():
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-            '<rect width="32" height="32" rx="7" fill="#FBFAF7"/>'
-            '<g transform="translate(3.2 3.2) scale(0.8)">'
-            + marchio("").replace('class=""', '').replace(
-                '<svg  viewBox="0 0 32 32" aria-hidden="true">', '').replace('</svg>', '')
-            .replace('class="cross"', 'fill="#C4342E"').replace('class="tooth"', 'fill="#FBFAF7"')
-            + '</g></svg>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+            '<rect width="40" height="40" rx="8" fill="#FFFFFF"/>'
+            + marchio("", attivo=4, colore="#0C0E12", segnale="#3A2FE3")
+              .replace('<svg viewBox="0 0 40 40" aria-hidden="true">', '').replace('</svg>', '')
+            + '</svg>')
 
 
 def og_default():
-    """Immagine di condivisione social, generata come SVG (da esportare in PNG)."""
+    """Versione vettoriale dell'immagine di condivisione (la PNG la fa icone.py)."""
+    m = marchio("", attivo=4, colore="#0C0E12", segnale="#3A2FE3").replace('<svg viewBox="0 0 40 40" aria-hidden="true">', '').replace('</svg>', '')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<rect width="1200" height="630" fill="#08251F"/>
-<circle cx="1010" cy="90" r="360" fill="#114C41" opacity=".45"/>
-<circle cx="150" cy="620" r="260" fill="#1F8069" opacity=".18"/>
-<g transform="translate(80 78)">
-  <g transform="scale(1.5)">
-    <path d="M11.6 0h8.8v11.6H32v8.8H20.4V32h-8.8V20.4H0v-8.8h11.6z" fill="#C4342E"/>
-    <path d="M16 8.4c-2.35 0-4 1.45-4 3.75 0 1.45.43 2.65.69 4.1.26 1.36.17 2.73.43 4.1.17.94.51 1.88 1.2 1.88.69 0 .86-.94 1.03-1.96.17-.85.26-1.79.65-1.79s.48.94.65 1.79c.17 1.02.34 1.96 1.03 1.96.69 0 1.03-.94 1.2-1.88.26-1.37.17-2.74.43-4.1.26-1.45.69-2.65.69-4.1 0-2.3-1.65-3.75-4-3.75z" fill="#08251F"/>
-  </g>
-  <text x="66" y="26" font-family="Georgia,serif" font-size="38" fill="#FFFDF9">Piccardo</text>
-  <text x="67" y="46" font-family="Helvetica,sans-serif" font-size="12" letter-spacing="4" fill="var(--su-scuro-3)">STUDIO ODONTOIATRICO · GENOVA</text>
-</g>
-<text x="80" y="300" font-family="Georgia,serif" font-size="62" fill="#FFFDF9">Sai quanto spendi</text>
-<text x="80" y="372" font-family="Georgia,serif" font-size="62" fill="#FFFDF9">e <tspan font-style="italic" fill="#C9E1D7">non senti niente</tspan>.</text>
-<text x="80" y="452" font-family="Helvetica,sans-serif" font-size="23" fill="var(--su-scuro-2)">Implantologia · Invisalign · Sedazione cosciente</text>
-<g transform="translate(80 510)">
-  <text x="0" y="20" font-family="Helvetica,sans-serif" font-size="19" fill="#F2E9D8">★★★★★  5,0 su 310 recensioni Google</text>
-  <text x="0" y="52" font-family="Helvetica,sans-serif" font-size="17" fill="var(--su-scuro-3)">Via Maragliano 5, Genova · lun–sab 8:00–20:30 · 010 5959492</text>
-</g>
+<rect width="1200" height="630" fill="#FFFFFF"/>
+<g transform="translate(750 150) scale(9.5)">{m}</g>
+<g transform="translate(80 64) scale(1.15)">{m}</g>
+<text x="138" y="90" font-family="Geist,Helvetica,sans-serif" font-weight="600" font-size="30" fill="#0C0E12">Piccardo</text>
+<text x="80" y="300" font-family="Geist,Helvetica,sans-serif" font-weight="600" font-size="62" fill="#0C0E12">Uno studio dentistico a Genova,</text>
+<text x="80" y="370" font-family="Geist,Helvetica,sans-serif" font-weight="600" font-size="62" fill="#0C0E12">con il <tspan fill="#3A2FE3">laboratorio</tspan> e la sala</text>
+<text x="80" y="440" font-family="Geist,Helvetica,sans-serif" font-weight="600" font-size="62" fill="#0C0E12">raggi in sede.</text>
+<text x="80" y="560" font-family="Geist Mono,monospace" font-size="18" fill="#22262E">Prima visita 110 € · Via Maragliano 5, Genova · 010 5959492</text>
 </svg>'''
 
 

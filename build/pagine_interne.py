@@ -4,7 +4,7 @@
 from content import (STUDIO as S, TARIFFARIO, CONVENZIONI, TEAM, TEAM_BY_SLUG,
                      RECENSIONI, TEMI_RECENSIONI)
 from trattamenti import TRATTAMENTI, TRATT_BY_SLUG
-from ui import ico, diagramma, stelle, barre_temi
+from ui import ico, diagramma, stelle, barre_temi, DENTE_PAGINA
 from illustrazioni import sequenza
 from shell import (head, header, footer, cta_finale, media_slot, breadcrumb,
                    rel, wa_link, orari_lista, rating_badge, foto, video)
@@ -74,7 +74,7 @@ def trattamento(t):
 
     out = head(d, t["meta_title"], t["meta_desc"], f"trattamenti/{slug}.html",
                [faq_schema, bc_schema], tema_scuro=(t["gruppo"] == "Ho paura"))
-    out += header(d, "trattamenti")
+    out += header(d, "trattamenti", dente=DENTE_PAGINA.get(slug, 4))
     out += '<main id="main">'
 
     # ── hero: fotografia di repertorio (oggetti e mani, mai finti pazienti)
@@ -953,7 +953,7 @@ def pagina404():
   <div class="wrap" style="max-width:38rem">
     <svg viewBox="0 0 320 150" class="dg" role="img" aria-label="Un dente fuori dalla sua arcata"
          style="max-width:20rem;margin-inline:auto" data-reveal>
-      <style>.n404{{font-family:'Fraunces',serif;font-size:64px;font-weight:600;fill:#EAE5DC}}</style>
+      <style>.n404{{font-family:'Geist',sans-serif;font-size:64px;font-weight:600;fill:#E8EBEF}}</style>
       <text class="n404" x="18" y="104">4</text><text class="n404" x="232" y="104">4</text>
       <path d="M84 96a76 40 0 0 1 152 0" fill="none" stroke="#E9C9C4" stroke-width="10" stroke-linecap="round"/>
       <g fill="#FBFAF7" stroke="#DDD9D2" stroke-width="1.2">

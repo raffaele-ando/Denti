@@ -7,7 +7,7 @@ from ui import ico, stelle
 from shell import (head, header, footer, cta_finale, media_slot, rating_badge,
                    rel, wa_link, video)
 from componenti import (blocco_recensioni, striscia_team, prima_dopo,
-                        blocco_convenzioni, mappa, tcard)
+                        blocco_convenzioni, mappa, tcard, arcata_nav)
 
 
 def _pilastro(media, titolo, testo, link, label):
@@ -48,18 +48,17 @@ def render():
 
     # ───────────────────────────────────────────────────────────── HERO
     out += f'''
-<section class="hero">
+<section class="hero hero--scheda">
   <div class="aura aura--1"></div><div class="aura aura--2"></div>
   <div class="wrap hero__grid">
     <div>
       <div data-reveal>{rating_badge(0)}</div>
       <h1 class="display hero__title" data-reveal style="--d:80ms">
-        Uno studio dentistico<br>a Genova, con il <span class="accent-i">laboratorio</span><br>e la sala raggi in sede.
+        Uno studio dentistico a Genova, con il <span class="accent-i">laboratorio</span> e la sala raggi in sede.
       </h1>
       <p class="lead mt-6" data-reveal style="--d:160ms">
-        Cinque odontoiatri e due igienisti dentali per implantologia, ortodonzia
-        e Invisalign, chirurgia orale, protesi, conservativa, igiene e cure per i bambini.
-        Le cure si possono fare anche in sedazione cosciente.
+        Cinque odontoiatri e due igienisti dentali, una disciplina ciascuno. Le cure si
+        possono fare anche in sedazione cosciente.
       </p>
       <div class="hero__cta" data-reveal style="--d:240ms">
         <a class="btn btn--lg" href="{S['booking']}" target="_blank" rel="noopener">{ico('calendario')} Prenota la prima visita</a>
@@ -72,24 +71,7 @@ def render():
       </div>
     </div>
 
-    <div class="portrait-card" data-reveal="scale" style="--d:200ms">
-      <div class="portrait-card__frame">
-        <img src="assets/img/team/uberto-piccardo.webp" width="720" height="901"
-             alt="Ritratto del dottor Uberto Piccardo, direttore sanitario dello studio" fetchpriority="high">
-        <span class="portrait-card__tag">Dott. Uberto Piccardo · Direttore Sanitario</span>
-      </div>
-      <div class="price-card">
-        <div class="price-card__top">
-          <span class="price-card__label">Prima visita<br>e preventivo</span>
-          <span class="price-card__val">110 €</span>
-        </div>
-        <ul>
-          <li>{ico('check')} Visita e diagnosi</li>
-          <li>{ico('check')} Piano di cura scritto</li>
-          <li>{ico('check')} Preventivo con le voci del tariffario</li>
-        </ul>
-      </div>
-    </div>
+    {arcata_nav(0)}
   </div>
 </section>'''
 
@@ -97,7 +79,7 @@ def render():
     numeri = [
         ("4000", "+", "impianti osteointegrati inseriti dal 1999", False),
         ("99.8", "%", "la percentuale di successo in implantologia dichiarata dallo studio", False),
-        ("1997", "", "l'anno della laurea in Odontoiatria del Dott. Piccardo", True),
+        ("110", "€", "la prima visita, con il preventivo scritto", True),
         ("36", "", "prestazioni con il prezzo pubblicato", False),
     ]
     celle = "".join(

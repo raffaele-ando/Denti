@@ -1,3 +1,5 @@
+> **Superato.** Questo documento descrive l'identità precedente (Fraunces, Manrope, crema e arancione). L'identità in uso è in `docs/11-identita.md`.
+
 # Design system
 
 Tutto quanto segue è implementato in `site/assets/css/base.css` (token e fondamenta) e

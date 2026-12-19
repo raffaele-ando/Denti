@@ -449,6 +449,30 @@
     f.focus();
   });
 
+  /* ---- Arcata navigabile: i denti si accendono in sequenza, poi uno resta acceso,
+     e passando su un dente si accende anche la sua etichetta ------------------ */
+  $$('.arcata-nav').forEach(root => {
+    const denti = $$('.an-dente', root), etichette = $$('.an-lbl', root);
+    const accendi = i => {
+      denti.forEach((d, k) => d.classList.toggle('is-on', k === i));
+      etichette.forEach((e, k) => e.classList.toggle('is-on', k === i));
+    };
+    denti.forEach((d, i) => {
+      d.addEventListener('mouseenter', () => accendi(i));
+      d.addEventListener('focus', () => accendi(i));
+    });
+    etichette.forEach((e, i) => e.addEventListener('mouseenter', () => accendi(i)));
+    root.addEventListener('mouseleave', () => accendi(-1));
+    if (RIDOTTO) return;
+    const io = new IntersectionObserver((v, o) => v.forEach(x => {
+      if (!x.isIntersecting) return;
+      o.disconnect();
+      denti.forEach((_, i) => setTimeout(() => accendi(i), 700 + i * 120));
+      setTimeout(() => accendi(-1), 700 + denti.length * 120 + 200);
+    }), { threshold: .4 });
+    io.observe(root);
+  });
+
   /* ---- Anno corrente nel footer --------------------------------------- */
   $$('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 

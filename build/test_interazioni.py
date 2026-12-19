@@ -61,7 +61,7 @@ with sync_playwright() as p:
     testi = pg.locator(".stat-bar .stat-n").all_inner_texts()
     check("contatore impianti", "4.000" in testi[0], f"({testi[0]!r})")
     check("contatore successo", "99,8" in testi[1], f"({testi[1]!r})")
-    check("anno senza separatore", testi[2].strip() == "1997", f"({testi[2]!r})")
+    check("prezzo della prima visita", testi[2].replace("\n", "").strip().startswith("110"), f"({testi[2]!r})")
 
     # header sticky
     pg.mouse.wheel(0, 300); pg.wait_for_timeout(400)

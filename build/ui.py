@@ -73,12 +73,73 @@ def ico(nome, cls="", size=None):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true"{dim}{c} {stile}>{p}</svg>'
 
 
-def marchio(cls="brand__mark"):
-    """Croce di San Giorgio costruita su griglia, con il dente in negativo."""
-    return f'''<svg class="{cls}" viewBox="0 0 32 32" aria-hidden="true">
-  <path class="cross" d="M11.6 0h8.8v11.6H32v8.8H20.4V32h-8.8V20.4H0v-8.8h11.6z"/>
-  <path class="tooth" d="M16 8.4c-2.35 0-4 1.45-4 3.75 0 1.45.43 2.65.69 4.1.26 1.36.17 2.73.43 4.1.17.94.51 1.88 1.2 1.88.69 0 .86-.94 1.03-1.96.17-.85.26-1.79.65-1.79s.48.94.65 1.79c.17 1.02.34 1.96 1.03 1.96.69 0 1.03-.94 1.2-1.88.26-1.37.17-2.74.43-4.1.26-1.45.69-2.65.69-4.1 0-2.3-1.65-3.75-4-3.75z"/>
-</svg>'''
+# ── Il marchio: un'arcata ────────────────────────────────────────────────
+# Nove denti disposti a U, come nello schema che il dentista compila alla
+# prima visita. Uno solo è acceso, nel colore segnale: è il dente di cui la
+# pagina parla. In home e nelle pagine generali è l'incisivo centrale; nelle
+# pagine dei trattamenti si sposta sul dente che quel trattamento riguarda.
+import math as _m
+
+def _arcata_marchio():
+    """Arcata a ferro di cavallo: nove denti a distanza costante lungo la curva.
+
+    La curva è un'ellisse aperta in alto; i denti sono rettangoli arrotondati
+    orientati sulla tangente, stretti al centro (incisivi) e larghi ai lati
+    (molari), come in uno schema dentale visto dall'alto.
+    """
+    CX, CY, RX, RY = 20, 10, 14.2, 19.5
+    larg = [6.0, 5.4, 4.9, 4.4, 4.2, 4.4, 4.9, 5.4, 6.0]     # lungo la curva
+    prof = [6.4, 6.0, 5.7, 5.4, 5.6, 5.4, 5.7, 6.0, 6.4]     # verso l'interno
+    gap = 1.35
+    # campiona la curva
+    pts = []
+    for k in range(2001):
+        th = _m.radians(-100 + 200 * k / 2000)
+        pts.append((CX + RX * _m.sin(th), CY + RY * _m.cos(th), th))
+    lung = [0.0]
+    for p, q in zip(pts, pts[1:]):
+        lung.append(lung[-1] + _m.dist(p[:2], q[:2]))
+    tot = sum(larg) + gap * 8
+    k_dim = .97 * lung[-1] / tot          # i denti riempiono l'arco
+    larg = [w * k_dim for w in larg]
+    prof = [d * k_dim * .92 for d in prof]
+    gap *= k_dim
+    tot = sum(larg) + gap * 8
+    s0 = (lung[-1] - tot) / 2
+    pezzi, pos = [], s0
+    for w, d in zip(larg, prof):
+        mid = pos + w / 2
+        k = min(range(len(lung)), key=lambda j: abs(lung[j] - mid))
+        x, y, th = pts[k]
+        ang = _m.degrees(_m.atan2(-RY * _m.sin(th), RX * _m.cos(th)))
+        pezzi.append((x, y, ang, w, d))
+        pos += w + gap
+    return pezzi
+
+
+ARCATA = _arcata_marchio()
+
+
+def marchio(cls="brand__mark", attivo=4, colore=None, segnale=None):
+    """attivo: indice del dente acceso (0-8), una lista di indici, o None."""
+    acc = set(attivo if isinstance(attivo, (list, tuple, set)) else ([] if attivo is None else [attivo]))
+    out = ""
+    for i, (x, y, ang, w, d) in enumerate(ARCATA):
+        c = "a" if i in acc else "b"
+        fill = (f' fill="{segnale}"' if (c == "a" and segnale) else
+                (f' fill="{colore}"' if (c == "b" and colore) else ""))
+        out += (f'<rect class="t{c}" x="{-w / 2:.2f}" y="{-d / 2:.2f}" width="{w:.2f}" height="{d:.2f}" rx="1.6" '
+                f'transform="translate({x:.2f} {y:.2f}) rotate({ang:.1f})"{fill}/>')
+    c = f' class="{cls}"' if cls else ""
+    return f'<svg{c} viewBox="0 0 40 40" aria-hidden="true">{out}</svg>'
+
+
+# Il dente acceso nel marchio, pagina per pagina
+DENTE_PAGINA = {
+    "implantologia": 1, "protesi-e-corone": 2, "chirurgia-orale": 0, "cure-conservative": 6,
+    "estetica-del-sorriso": 4, "invisalign-ortodonzia": [3, 4, 5], "bambini": 5,
+    "igiene-e-prevenzione": [0, 1, 2, 3, 4, 5, 6, 7, 8], "urgenze": 3, "paura-del-dentista": 4,
+}
 
 
 def stelle(n=5, cls=""):
@@ -90,16 +151,16 @@ def stelle(n=5, cls=""):
 # Sostituiscono i paragrafi descrittivi: è il "show, don't tell" del progetto.
 
 _STILE_DIAG = """<style>
- .dg{font-family:'Manrope',sans-serif}
+ .dg{font-family:'Geist',sans-serif}
  .dg-lbl{font-size:8.5px;font-weight:700;fill:#5A6B7A;letter-spacing:.04em;text-transform:uppercase}
- .dg-n{font-size:9px;font-weight:800;fill:#134B7A}
- .dg-cap{font-size:9.5px;font-weight:600;fill:#0B1A28}
- .dg-bone{fill:#EAE5DC;stroke:#DDD9D2;stroke-width:.8}
+ .dg-n{font-size:9px;font-weight:800;fill:#0C0E12}
+ .dg-cap{font-size:9.5px;font-weight:600;fill:#0C0E12}
+ .dg-bone{fill:#EAE5DC;stroke:#DCE0E6;stroke-width:.8}
  .dg-gum{fill:#E9C9C4}
- .dg-tooth{fill:#FBFAF7;stroke:#DDD9D2;stroke-width:.8}
- .dg-metal{fill:#134B7A}
- .dg-line{stroke:#DDD9D2;stroke-width:1;stroke-dasharray:3 3}
- .dg-acc{fill:#2A7CBF}
+ .dg-tooth{fill:#FFFFFF;stroke:#DCE0E6;stroke-width:.8}
+ .dg-metal{fill:#0C0E12}
+ .dg-line{stroke:#DCE0E6;stroke-width:1;stroke-dasharray:3 3}
+ .dg-acc{fill:#3A2FE3}
  [data-reveal].is-in .dg-draw{stroke-dashoffset:0}
  .dg-draw{stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1) .2s}
  .dg-pop{opacity:0;transform:scale(.7);transform-origin:center;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
@@ -122,14 +183,14 @@ def diagramma(tipo):
         passi = ["Pre-lavaggio", "Ultrasuoni", "Multisteril", "Imbustamento", "Autoclave B", "Stoccaggio"]
         det = ["vasca", "lavaggio", "asciugatura", "tracciabilità", "135 °C", "ISO 9001"]
         s = '<svg class="dg" viewBox="0 0 512 116" role="img" aria-label="Il percorso di sterilizzazione dello strumentario in sei passaggi">' + _STILE_DIAG
-        s += '<line x1="34" y1="40" x2="478" y2="40" stroke="#DDD9D2" stroke-width="1.4"/>'
-        s += '<line class="dg-draw" x1="34" y1="40" x2="478" y2="40" stroke="#2A7CBF" stroke-width="1.8" stroke-dasharray="450" stroke-dashoffset="450"/>'
+        s += '<line x1="34" y1="40" x2="478" y2="40" stroke="#DCE0E6" stroke-width="1.4"/>'
+        s += '<line class="dg-draw" x1="34" y1="40" x2="478" y2="40" stroke="#3A2FE3" stroke-width="1.8" stroke-dasharray="450" stroke-dashoffset="450"/>'
         for i in range(6):
             x = 34 + i * 88.8
-            s += f'<circle class="dg-pop" cx="{x:.0f}" cy="40" r="10" fill="#FBFAF7" stroke="#2A7CBF" stroke-width="1.8" style="transition-delay:{i*.1}s"/>'
+            s += f'<circle class="dg-pop" cx="{x:.0f}" cy="40" r="10" fill="#FFFFFF" stroke="#3A2FE3" stroke-width="1.8" style="transition-delay:{i*.1}s"/>'
             s += f'<text class="dg-n" x="{x:.0f}" y="43.5" text-anchor="middle" font-size="8.5">{i+1}</text>'
             s += f'<text class="dg-cap" x="{x:.0f}" y="70" text-anchor="middle" font-size="8">{passi[i]}</text>'
-            s += f'<text class="dg-lbl" x="{x:.0f}" y="83" text-anchor="middle" font-size="7" fill="#74838F">{det[i]}</text>'
+            s += f'<text class="dg-lbl" x="{x:.0f}" y="83" text-anchor="middle" font-size="7" fill="#555D6B">{det[i]}</text>'
         s += '</svg>'
         return s
 
@@ -141,9 +202,9 @@ def diagramma(tipo):
                  ("Devitalizzazione, 2 canali", "210,00"), ("Corona in zirconia", "770,00")]
         s = ('<svg class="dg" viewBox="0 0 424 244" role="img" aria-label="Il piano di cura scritto: '
              'ogni lavorazione con il suo prezzo e il totale in fondo">' + _STILE_DIAG)
-        s += '<rect x="16" y="10" width="316" height="220" rx="8" fill="#FBFAF7" stroke="#DDD9D2"/>'
-        s += '<path d="M16 48h316" stroke="#DDD9D2"/>'
-        s += '<path d="M16 18a8 8 0 0 1 8-8h300a8 8 0 0 1 8 8v30H16z" fill="#F3F0EA"/>'
+        s += '<rect x="16" y="10" width="316" height="220" rx="8" fill="#FFFFFF" stroke="#DCE0E6"/>'
+        s += '<path d="M16 48h316" stroke="#DCE0E6"/>'
+        s += '<path d="M16 18a8 8 0 0 1 8-8h300a8 8 0 0 1 8 8v30H16z" fill="#F4F5F7"/>'
         s += '<text class="dg-cap" x="32" y="34" font-size="12">Piano di cura · esempio</text>'
         s += '<text class="dg-lbl" x="316" y="34" text-anchor="end" font-size="8.5">Prezzo</text>'
         for i, (voce, prezzo) in enumerate(righe):
@@ -151,17 +212,17 @@ def diagramma(tipo):
             s += (f'<g class="dg-pop" style="transition-delay:{i*.11}s">'
                   f'<text class="dg-cap" x="32" y="{y}" font-size="10.5">{voce}</text>'
                   f'<text class="dg-cap" x="316" y="{y}" text-anchor="end" font-size="10.5">{prezzo} €</text>'
-                  f'<path d="M32 {y+8}h284" stroke="#ECE8E1"/></g>')
-        s += '<path d="M16 190h316" stroke="#DDD9D2"/>'
+                  f'<path d="M32 {y+8}h284" stroke="#EAEDF1"/></g>')
+        s += '<path d="M16 190h316" stroke="#DCE0E6"/>'
         s += ('<g class="dg-pop" style="transition-delay:.55s">'
-              '<rect x="160" y="196" width="156" height="26" rx="6" fill="#DBEAF7"/>'
-              '<text class="dg-cap" x="174" y="213" font-size="10.5" fill="#134B7A">Totale</text>'
-              '<text class="dg-cap" x="304" y="213" text-anchor="end" font-size="12" fill="#134B7A">1.340,00 €</text></g>')
-        s += '<text class="dg-lbl" x="32" y="213" font-size="8" fill="#74838F">Esempio</text>'
-        s += ('<path class="dg-draw" d="M342 46v144" stroke="#2A7CBF" stroke-width="1.4" '
+              '<rect x="160" y="196" width="156" height="26" rx="6" fill="#E6E4FE"/>'
+              '<text class="dg-cap" x="174" y="213" font-size="10.5" fill="#0C0E12">Totale</text>'
+              '<text class="dg-cap" x="304" y="213" text-anchor="end" font-size="12" fill="#0C0E12">1.340,00 €</text></g>')
+        s += '<text class="dg-lbl" x="32" y="213" font-size="8" fill="#555D6B">Esempio</text>'
+        s += ('<path class="dg-draw" d="M342 46v144" stroke="#3A2FE3" stroke-width="1.4" '
               'stroke-dasharray="150" stroke-dashoffset="150"/>')
         for k, w in enumerate(["Ogni", "voce", "separata"]):
-            s += f'<text class="dg-lbl" x="350" y="{104+k*13}" font-size="8" fill="#2A7CBF">{w}</text>'
+            s += f'<text class="dg-lbl" x="350" y="{104+k*13}" font-size="8" fill="#3A2FE3">{w}</text>'
         s += '</svg>'
         return s
 
@@ -186,9 +247,9 @@ def barre_temi(temi):
         w = max(18, larg * conta / massimo)
         s += f'<text class="dg-lbl" x="{x0-12}" y="{y+14}" text-anchor="end" font-size="9">{nome.lower()}</text>'
         s += (f'<rect class="dg-barra" x="{x0}" y="{y}" width="{w:.0f}" height="19" rx="9.5" '
-              f'fill="#2A7CBF" fill-opacity="{0.9 - i*0.06:.2f}" style="--dd:{i*.08:.2f}s"/>')
-        s += f'<text class="dg-cap" x="{x0+w+9:.0f}" y="{y+14}" font-size="11" fill="#134B7A">{conta}</text>'
-    s += (f'<text class="dg-lbl" x="{x0}" y="{len(temi)*alt+26}" font-size="8" fill="#74838F">'
+              f'fill="#3A2FE3" fill-opacity="{0.9 - i*0.06:.2f}" style="--dd:{i*.08:.2f}s"/>')
+        s += f'<text class="dg-cap" x="{x0+w+9:.0f}" y="{y+14}" font-size="11" fill="#0C0E12">{conta}</text>'
+    s += (f'<text class="dg-lbl" x="{x0}" y="{len(temi)*alt+26}" font-size="8" fill="#555D6B">'
           f'Conteggi generati da Google sulle recensioni.</text>')
     s += '</svg>'
     return s

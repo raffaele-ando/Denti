@@ -86,8 +86,8 @@ def head(depth, titolo, descrizione, canonical, schema_extra=None,
 <meta property="og:image" content="{S['sito']}/{og_img}">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="preload" href="{r}assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{r}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{r}assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{r}assets/fonts/geistmono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/css/base.css">
 <link rel="stylesheet" href="{r}assets/css/components.css">
 <link rel="icon" href="{r}assets/img/brand/favicon.svg" type="image/svg+xml">
@@ -119,7 +119,7 @@ def _mega_menu(depth):
     return f'<div class="mega" role="region" aria-label="Tutti i trattamenti">{cols}</div>'
 
 
-def header(depth, current=""):
+def header(depth, current="", dente=4):
     r = rel(depth)
     voci = [("trattamenti", "Trattamenti", True), ("studio", "Lo studio", False),
             ("team", "Il team", False), ("prezzi", "Prezzi", False), ("contatti", "Contatti", False)]
@@ -136,7 +136,7 @@ def header(depth, current=""):
     return f'''<header class="header">
 <div class="wrap header__inner">
   <a class="brand" href="{r}index.html" aria-label="{S['brand']}: home">
-    {marchio()}
+    {marchio(attivo=dente)}
     <span class="brand__type">
       <span class="brand__name">{S['brand']}</span>
       <span class="brand__sub">Studio odontoiatrico</span>
