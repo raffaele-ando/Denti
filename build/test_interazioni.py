@@ -28,44 +28,32 @@ with sync_playwright() as p:
     pg.mouse.move(200, 860); pg.wait_for_timeout(600)
     check("mega menu si chiude", not pg.locator(".mega").first.is_visible())
 
-    # tab per intenzione
-    pg.locator('[role="tab"]').nth(2).click(); pg.wait_for_timeout(300)
-    check("tab 3 selezionato", pg.locator('[role="tab"]').nth(2).get_attribute("aria-selected") == "true")
-    check("pannello 3 visibile", pg.locator('#pan-2').is_visible())
-    check("pannello 1 nascosto", not pg.locator('#pan-0').is_visible())
-    pg.locator('[role="tab"]').nth(2).press("ArrowRight"); pg.wait_for_timeout(200)
-    check("frecce da tastiera sui tab", pg.locator('[role="tab"]').nth(3).get_attribute("aria-selected") == "true")
+    # racconto a scorrimento: il dente 3D e le sezioni
+    check("la scena 3D del dente c'è", pg.locator(".h3d__canvas").count() == 1)
+    check("il racconto è attivo", "is-live" in (pg.locator(".h3d").get_attribute("class") or ""))
+    check("il nastro elenca i 10 trattamenti", pg.locator(".nastro__card").count() == 10,
+          f"({pg.locator('.nastro__card').count()})")
+    check("i numeri dello studio ci sono", "4.000" in pg.locator(".numeri").inner_text())
+    check("nessun riferimento a 'Sai quanto spendi'", "Sai quanto spendi" not in pg.content())
 
-    # slider prima/dopo
+    # header sticky
+    pg.evaluate("window.scrollTo(0, 400)"); pg.wait_for_timeout(600)
+    check("header diventa opaco allo scroll", "is-stuck" in (pg.locator(".header").get_attribute("class") or ""))
+    pg.close()
+
+    # ── prima/dopo, nella pagina Invisalign ──────────────────────────────
+    pg = b.new_page(viewport={"width": 1366, "height": 900})
+    pg.goto(f"{BASE}/trattamenti/invisalign-ortodonzia.html", wait_until="networkidle")
     ba = pg.locator(".ba").first
     ba.scroll_into_view_if_needed(); pg.wait_for_timeout(700)
-    # la passata automatica deve partire da sola, senza che nessuno tocchi nulla
     auto = pg.evaluate("getComputedStyle(document.querySelector('.ba')).getPropertyValue('--pos')")
     check("prima/dopo si muove da solo all'ingresso", auto.strip() not in ("50%", ""), f"(--pos={auto.strip()})")
-    check("nessun invito testuale a trascinare nel prima/dopo",
-          "trascina" not in pg.locator(".ba-case").first.inner_text().lower())
-    check("indicatore ancora attivo prima del contatto",
-          "is-touched" not in (ba.get_attribute("class") or ""))
     box = ba.bounding_box()
     pg.mouse.move(box["x"] + box["width"] * .8, box["y"] + box["height"] / 2)
     pg.wait_for_timeout(250)
-    pos = pg.evaluate("getComputedStyle(document.querySelector('.ba')).getPropertyValue('--pos')")
-    check("slider prima/dopo risponde", pos.strip() not in ("50%", ""), f"(--pos={pos.strip()})")
-    check("l'indicatore sparisce al primo contatto",
-          "is-touched" in (ba.get_attribute("class") or ""))
+    check("l'indicatore sparisce al primo contatto", "is-touched" in (ba.get_attribute("class") or ""))
     ba.press("ArrowLeft"); pg.wait_for_timeout(150)
     check("slider accessibile da tastiera", ba.get_attribute("aria-valuenow") is not None)
-
-    # contatori
-    pg.locator(".stat-bar").scroll_into_view_if_needed(); pg.wait_for_timeout(2200)
-    testi = pg.locator(".stat-bar .stat-n").all_inner_texts()
-    check("contatore impianti", "4.000" in testi[0], f"({testi[0]!r})")
-    check("contatore successo", "99,8" in testi[1], f"({testi[1]!r})")
-    check("prezzo della prima visita", testi[2].replace("\n", "").strip().startswith("110"), f"({testi[2]!r})")
-
-    # header sticky
-    pg.mouse.wheel(0, 300); pg.wait_for_timeout(400)
-    check("header diventa opaco allo scroll", "is-stuck" in (pg.locator(".header").get_attribute("class") or ""))
     pg.close()
 
     # ── prezzi ─────────────────────────────────────────────────

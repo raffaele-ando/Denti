@@ -88,3 +88,24 @@ ferma con `prefers-reduced-motion`.
 - linguaggio dei componenti: `site/assets/css/components.css`, sezione
   «IDENTITÀ · Scheda clinica» in fondo;
 - marchio e favicon: `build/ui.py` (`marchio`), `build/make.py` (`favicon`).
+
+## La home: il dente in 3D
+
+La home è un racconto a scorrimento costruito attorno a un molare in 3D
+(`site/assets/js/dente3d.js`, three.js). Il dente è fatto con gli stessi
+contorni degli schemi (`build/forme3d.py` li converte), estrusi in lastre:
+smalto, dentina con le radici, polpa. Scorrendo si apre negli strati, perde la
+radice e riceve un impianto in titanio con la corona; ogni passaggio è legato
+a un fatto dello studio (TAC in sede, sezione del dente, 4.000 impianti).
+
+Il resto della pagina usa lo stesso registro: titoli giganti che salgono
+parola per parola, trattamenti in un nastro orizzontale, numeri a tutta
+larghezza, uno scontrino del tariffario che si stampa riga per riga, le
+recensioni in scorrimento continuo, un cursore e pulsanti magnetici.
+
+Librerie, tutte nel sito (`assets/js/vendor/`): three.js 0.170 (MIT),
+GSAP 3.13 con ScrollTrigger, Lenis 1.3 (MIT). Si caricano solo in home.
+
+Senza WebGL, senza JavaScript o con il movimento ridotto la pagina resta
+leggibile: le sezioni si mostrano come una pagina normale e il dente resta
+fermo o non compare.

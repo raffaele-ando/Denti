@@ -25,6 +25,7 @@ JS = r"""(() => {
     if (testo.length < 3) return;
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .3) return;
+    if (el.closest('[aria-hidden="true"]')) return;   // decorazione, non testo da leggere
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
     const fg = parse(s.color).slice(0,3), bg = bgOf(el);
     const l1 = lum(fg), l2 = lum(bg);
