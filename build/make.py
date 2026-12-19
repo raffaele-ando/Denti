@@ -16,7 +16,7 @@ from trattamenti import TRATTAMENTI
 componenti.TRATT_NAV = {t["slug"]: t["nav"] for t in TRATTAMENTI}
 
 from content import STUDIO as S
-import pagine_home, pagine_interne
+import pagine_home, pagine_interne, proposte
 from ui import marchio
 
 OUT = Path(__file__).resolve().parent.parent / "site"
@@ -181,6 +181,13 @@ def main():
         n = scrivi(percorso, html)
         tot += n
         print(f"  {percorso:44s} {n/1024:7.1f} KB")
+
+    # proposte di direzione: fuori dalla sitemap, noindex
+    for nome in ("luce", "editoriale", "arcata", "indice"):
+        html = getattr(proposte, nome)()
+        nome = "index" if nome == "indice" else nome
+        scrivi(f"proposte/{nome}.html", html)
+        print(f"  {'proposte/' + nome + '.html':44s} {len(html)/1024:7.1f} KB")
 
     scrivi("assets/img/brand/favicon.svg", favicon())
     scrivi("assets/img/og-default.svg", og_default())

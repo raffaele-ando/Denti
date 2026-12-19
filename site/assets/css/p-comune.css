@@ -1,0 +1,12 @@
+/* Elementi comuni alle pagine delle proposte. */
+
+/* ── pillola per passare tra le proposte (comune) ─────────────────────── */
+.cambia { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 400; display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: rgba(18,18,22,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 12px 30px -10px rgba(0,0,0,.4); font-size: .8rem; }
+.cambia a { color: #D6D6DC; padding: .5em .9em; border-radius: 999px; white-space: nowrap; }
+.cambia a b { color: #fff; font-weight: 600; margin-right: .15em; }
+.cambia a:hover { color: #fff; background: rgba(255,255,255,.1); }
+.cambia a[aria-current] { background: #fff; color: #121216; }
+.cambia a[aria-current] b { color: #121216; }
+.cambia__tutte { border-right: 1px solid rgba(255,255,255,.18); border-radius: 999px 0 0 999px !important; }
+@media (max-width: 900px) { .cambia { bottom: calc(4.5rem + 8px); max-width: calc(100vw - 16px); overflow-x: auto; } .cambia a { padding: .5em .7em; } }

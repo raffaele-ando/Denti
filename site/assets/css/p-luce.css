@@ -1,0 +1,130 @@
+/* =========================================================================
+   PROPOSTA B · LUCE
+   Una luce di madreperla (shader WebGL) ferma dietro tutta la pagina.
+   Sopra: vetro smerigliato, testo nero, caratteri grandi.
+   ========================================================================= */
+
+.pl {
+  --pl-ink: #121216;
+  --pl-grigio: #55555E;
+  --pl-fondo: #F1EFEC;
+  --pl-vetro: rgba(255,255,255,.42);
+  --pl-bordo: rgba(255,255,255,.75);
+  background: var(--pl-fondo);
+  color: var(--pl-ink);
+}
+.pl-luce { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; pointer-events: none; }
+.pl main, .pl .footer { position: relative; z-index: 1; }
+.pl .header { z-index: 50; }
+.pl .header:not(.is-stuck) { background: transparent; border-bottom-color: transparent; }
+.pl .header.is-stuck { background: rgba(255,255,255,.45); backdrop-filter: blur(20px) saturate(1.6); border-bottom-color: rgba(255,255,255,.6); }
+
+/* vetro */
+.pl-panna { background: var(--pl-vetro); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
+  border: 1px solid var(--pl-bordo); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 30px 60px -30px rgba(40,30,80,.18); }
+.pl-vetro { display: inline-flex; align-items: center; gap: .5em; padding: .95em 1.5em; border-radius: 999px; font-weight: 500; letter-spacing: -.01em;
+  color: var(--pl-ink); background: rgba(255,255,255,.4); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 #fff, 0 10px 30px -12px rgba(40,30,80,.25);
+  transition: background .3s, color .3s, transform .3s; will-change: transform; }
+.pl-vetro svg { width: 1em; height: 1em; }
+.pl-vetro:hover { background: rgba(255,255,255,.75); color: var(--pl-ink); }
+.pl-vetro--pieno { background: var(--pl-ink); color: #fff; border-color: var(--pl-ink); box-shadow: 0 14px 34px -14px rgba(18,18,22,.6); }
+.pl-vetro--pieno:hover { background: #2A2A33; color: #fff; }
+.pl-vetro--xl { font-size: clamp(1.05rem, .9rem + .6vw, 1.4rem); padding: 1.1em 1.9em; }
+
+.pl-h2 { font-family: var(--sans); font-weight: 500; font-size: clamp(2.4rem, 1rem + 4.6vw, 5.6rem); line-height: .98; letter-spacing: -.055em; color: var(--pl-ink); text-wrap: balance; }
+
+/* ── hero ─────────────────────────────────────────────────────────────── */
+.pl-hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto auto; padding: calc(var(--header-h) + 2rem) var(--gutter) 2rem; }
+.pl-hero__col { justify-self: end; align-self: start; text-align: right; font-size: clamp(.95rem, .85rem + .35vw, 1.25rem); line-height: 1.5; color: var(--pl-grigio); letter-spacing: -.01em; margin-top: 2vh; }
+.pl-hero__t { font-family: var(--sans); font-weight: 500; font-size: clamp(3.4rem, .5rem + 9.6vw, 13.5rem); line-height: .88; letter-spacing: -.07em; color: var(--pl-ink); margin-left: -.05em; }
+.pl-riga { display: block; overflow: hidden; padding-bottom: .04em; }
+.pl-riga > span { display: inline-block; }
+.pl-hero__base { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: clamp(1.5rem, 4vh, 3rem); padding-top: 1.5rem; border-top: 1px solid rgba(18,18,22,.15); }
+.pl-hero__base p { margin-right: auto; font-size: .95rem; line-height: 1.45; color: var(--pl-grigio); }
+
+/* ── testo che si accende ─────────────────────────────────────────────── */
+.pl-manifesto { padding: clamp(6rem, 16vw, 14rem) var(--gutter); }
+.pl-accendi { max-width: 22ch; max-width: 1150px; font-family: var(--sans); font-weight: 500; font-size: clamp(1.9rem, 1rem + 3vw, 4.1rem);
+  line-height: 1.08; letter-spacing: -.045em; color: var(--pl-ink); }
+.pl-accendi .pp { opacity: .14; transition: opacity .25s; }
+.pl-accendi .pp.on { opacity: 1; }
+
+/* ── numeri ───────────────────────────────────────────────────────────── */
+.pl-numeri { padding: 0 var(--gutter) clamp(5rem, 10vw, 9rem); }
+.pl-numeri ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.pl-num { border-radius: 28px; padding: clamp(1.5rem, 2.5vw, 2.4rem); min-height: clamp(14rem, 26vw, 22rem); display: flex; flex-direction: column; justify-content: space-between; }
+.pl-num b { font-family: var(--sans); font-weight: 500; font-size: clamp(3.4rem, 1.5rem + 4vw, 6.4rem); line-height: .9; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+.pl-num small { font-size: .42em; letter-spacing: -.02em; }
+.pl-num span { color: var(--pl-grigio); font-size: 1rem; line-height: 1.4; max-width: 16rem; }
+@media (max-width: 1000px) { .pl-numeri ul { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .pl-numeri ul { grid-template-columns: 1fr; } .pl-num { min-height: 11rem; } }
+
+/* ── trattamenti: fila orizzontale ────────────────────────────────────── */
+.pl-tratt { position: relative; }
+.pl-tratt__testa { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding: 0 var(--gutter); flex-wrap: wrap; }
+.pl-tratt__testa p { max-width: 24rem; color: var(--pl-grigio); }
+.pl-tratt__binario { overflow: hidden; padding-block: 3rem 6rem; }
+.pl-tratt__fila { display: flex; gap: 1.25rem; padding-inline: var(--gutter); width: max-content; }
+.pl-carta { position: relative; display: block; width: clamp(16rem, 24vw, 22rem); aspect-ratio: 4 / 5.4; border-radius: 26px; overflow: hidden; color: #fff;
+  transform-style: preserve-3d; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); }
+.pl-carta__img, .pl-carta__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pl-carta__img img { transition: transform 1s var(--ease); }
+.pl-carta:hover .pl-carta__img img { transform: scale(1.06); }
+.pl-carta__testo { position: absolute; left: .75rem; right: .75rem; bottom: .75rem; padding: 1.1rem 1.2rem; border-radius: 18px; display: grid; gap: .2rem;
+  background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); border: 1px solid rgba(255,255,255,.7); color: var(--pl-ink); }
+.pl-carta__testo b { font-weight: 600; font-size: 1.2rem; letter-spacing: -.03em; line-height: 1.1; }
+.pl-carta__testo span { font-size: .85rem; color: #3E3E46; }
+.pl-carta__n { font-family: var(--mono); font-size: .72rem !important; }
+.pl-carta__luce { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(40% 40% at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.55), transparent 70%); mix-blend-mode: soft-light; }
+.pl-carta:hover .pl-carta__luce { opacity: 1; }
+@media (max-width: 900px) { .pl-tratt__binario { overflow-x: auto; scroll-snap-type: x mandatory; } .pl-carta { scroll-snap-align: center; width: 72vw; } }
+
+/* ── sedazione ────────────────────────────────────────────────────────── */
+.pl-sed { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1rem; padding: clamp(3rem, 8vw, 7rem) var(--gutter); align-items: stretch; }
+.pl-sed__testo { border-radius: 28px; padding: clamp(1.6rem, 3vw, 3rem); display: flex; flex-direction: column; gap: 1.6rem; align-items: flex-start; }
+.pl-sed__testo .pl-h2 { font-size: clamp(2rem, 1rem + 2.6vw, 3.6rem); }
+.pl-sed__testo ul { display: grid; gap: 1rem; }
+.pl-sed__testo li { color: var(--pl-grigio); line-height: 1.45; padding-top: 1rem; border-top: 1px solid rgba(18,18,22,.12); }
+.pl-sed__testo li b { display: block; color: var(--pl-ink); font-weight: 600; letter-spacing: -.02em; }
+.pl-sed__video { border-radius: 28px; overflow: hidden; align-self: center; }
+@media (max-width: 900px) { .pl-sed { grid-template-columns: 1fr; } }
+
+/* ── recensioni ───────────────────────────────────────────────────────── */
+.pl-rec { padding-block: clamp(4rem, 8vw, 7rem); }
+.pl-rec .pl-h2 { padding-inline: var(--gutter); }
+.pl-rec__nastro { overflow: hidden; margin-top: 3rem; padding-block: 1rem 3rem; }
+.pl-rec__fila { display: flex; gap: 1rem; width: max-content; animation: pl-nastro 90s linear infinite; }
+.pl-rec__fila:hover { animation-play-state: paused; }
+.pl-rec__dup { display: flex; gap: 1rem; }
+@keyframes pl-nastro { to { transform: translateX(-50%); } }
+.pl-rq { width: min(25rem, 80vw); flex: none; border-radius: 24px; padding: 1.8rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.pl-rq blockquote { font-size: 1.1rem; line-height: 1.45; letter-spacing: -.015em; }
+.pl-rq figcaption { font-size: .85rem; color: var(--pl-grigio); }
+@media (prefers-reduced-motion: reduce) { .pl-rec__fila { animation: none; } .pl-rec__nastro { overflow-x: auto; } }
+
+/* mappa e piè di pagina su fondo pieno */
+.pl-carta-bianca { position: relative; }
+.pl-carta-bianca > section { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+.pl .footer { background: var(--pl-ink); }
+
+/* ── chiusura ─────────────────────────────────────────────────────────── */
+.pl-fine { padding: clamp(7rem, 16vw, 14rem) var(--gutter); text-align: center; }
+.pl-fine__t { font-family: var(--sans); font-weight: 500; font-size: clamp(3rem, 1rem + 8.4vw, 11rem); line-height: .9; letter-spacing: -.07em; }
+.pl-fine__azioni { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+
+/* cursore ad anello */
+.pl-cursore { position: fixed; left: 0; top: 0; z-index: 300; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(18,18,22,.35); -webkit-backdrop-filter: blur(2px) brightness(1.08); backdrop-filter: blur(2px) brightness(1.08); opacity: 0;
+  transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease), opacity .3s; }
+.pl-cursore.is-mosso { opacity: 1; }
+.pl-cursore.is-grande { width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+@media (hover: none), (pointer: coarse) { .pl-cursore { display: none; } }
+
+@media (max-width: 700px) {
+  .pl-hero__col { justify-self: start; text-align: left; }
+  .pl-hero { grid-template-rows: auto 1fr auto; }
+  .pl-hero__t { align-self: end; }
+}
+

@@ -133,6 +133,21 @@ with sync_playwright() as p:
     check("nessuno scroll orizzontale", larg <= 390, f"(scrollWidth={larg})")
     pg.close()
 
+    # ── proposte di direzione ─────────────────────────────────────
+    for u, sel in [("proposte/index.html", ".pi-p"), ("proposte/luce.html", ".pl-carta"),
+                   ("proposte/editoriale.html", ".pe-voce"), ("proposte/arcata.html", ".pa-t")]:
+        pg = b.new_page(viewport={"width": 1440, "height": 900})
+        errori = []
+        pg.on("pageerror", lambda e: errori.append(str(e)))
+        pg.goto(f"{BASE}/{u}", wait_until="networkidle"); pg.wait_for_timeout(800)
+        check(f"{u}: nessun errore JavaScript", not errori, f"({errori[:1]})")
+        n = pg.locator(sel).count()
+        check(f"{u}: contenuti presenti", n >= 4, f"({n})")
+        if u != "proposte/index.html":
+            check(f"{u}: barra per cambiare proposta", pg.locator(".cambia a").count() == 5)
+            check(f"{u}: fuori dai motori di ricerca", pg.locator('meta[name="robots"][content="noindex"]').count() == 1)
+        pg.close()
+
     # ── accessibilità di base su tutte le pagine ───────────────
     import glob, os
     for f in sorted(glob.glob("site/**/*.html", recursive=True)):
