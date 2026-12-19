@@ -304,6 +304,29 @@ def media_slot(tipo, testo, nota, ar="3/2", dark=False, scena="poltrona", extra=
 </figure>'''
 
 
+def video(depth, vid, titolo=None, sotto=None, grande=False):
+    """Video dello studio su YouTube, come facciata cliccabile.
+
+    Copertina locale, titolo e pulsante. L'iframe youtube-nocookie entra solo
+    al clic (app.js, data-yt): finché la persona non lo chiede, la pagina non
+    contatta Google.
+    """
+    from video import VIDEO
+    t, s = VIDEO[vid]
+    titolo = titolo or t
+    sotto = sotto or s
+    r = rel(depth)
+    cls = " vcard--lg" if grande else ""
+    return f'''<figure class="vcard{cls}" data-reveal="fade">
+  <button type="button" class="vcard__btn" data-yt="{vid}" data-yt-title="{titolo}"
+          aria-label="Guarda il video: {titolo} (si apre YouTube)">
+    <img src="{r}assets/img/video/{vid}.webp" alt="" loading="lazy" decoding="async">
+    <span class="vcard__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+  </button>
+  <figcaption><b>{titolo}</b><span>{sotto}</span></figcaption>
+</figure>'''
+
+
 def foto(depth, nome, alt, didascalia, w, h, ar=None, lazy=True):
     """Fotografia documentaria dell'archivio dello studio, con didascalia.
 

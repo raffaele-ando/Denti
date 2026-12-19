@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 OUT="/tmp/shots"; os.makedirs(OUT, exist_ok=True)
 pages = sys.argv[1:] or ["index.html"]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1194/chrome-linux/chrome")
+    b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
     for path in pages:
         name = path.replace("/","_").replace(".html","")
         for label, w, h, full in [("desktop",1440,900,True), ("mobile",390,844,True)]:

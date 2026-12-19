@@ -1075,16 +1075,51 @@ input[type='range']::-moz-range-thumb {
 .ccard__val { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; letter-spacing: -.025em; color: var(--ink); }
 .ccard__val small { display: block; font-family: var(--sans); font-size: var(--fs-xs); font-weight: 600; color: var(--muted-2); letter-spacing: 0; margin-top: .3rem; }
 
-.map-embed {
-  border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line-soft);
-  background: var(--paper-2); aspect-ratio: 16/10; position: relative;
+/* Mappa disegnata (build/mappa.py) */
+.mappa { margin: 0; }
+.mappa svg {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
+  border-radius: var(--r-lg); border: 1px solid var(--line-soft); background: #EFEBE3;
 }
-.map-embed iframe { width: 100%; height: 100%; border: 0; display: block; filter: grayscale(.35) contrast(1.02); position: relative; z-index: 1; }
-.map-embed::after {
-  content: 'Mappa · Via Maragliano 5, Genova';
-  position: absolute; inset: 0; display: grid; place-items: center;
-  font-size: var(--fs-xs); font-weight: 650; color: var(--muted-2);
+.mappa figcaption { margin-top: .75rem; font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.mappa figcaption a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.mp-via { font: 600 21px/1 var(--sans); fill: #9A907F; letter-spacing: .04em; }
+.mp-casing { fill: none; stroke: #fff; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.mp-rotta { fill: none; stroke: var(--brand-600); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.mp-lbl { font: 700 25px/1 var(--sans); fill: var(--ink); paint-order: stroke; stroke: #EFEBE3; stroke-width: 7px; stroke-linejoin: round; }
+.mp-p { fill: var(--brand-700); }
+.mp-p-t { font: 800 25px/1 var(--sans); fill: #fff; }
+.mp-treno { fill: var(--brand-700); stroke: #fff; stroke-width: 4; }
+.mp-treno-i { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mp-studio path:first-child { fill: #C8312B; stroke: #fff; stroke-width: 4; }
+.mp-card { fill: #fff; filter: drop-shadow(0 6px 14px rgba(11, 26, 40, .14)); }
+.mp-card-t { font: 400 27px/1 var(--serif); fill: var(--ink); }
+.mp-card-s { font: 600 19px/1 var(--sans); fill: var(--muted); }
+.mp-dist { fill: var(--ink); }
+.mp-dist-t { font: 700 20px/1 var(--sans); fill: #fff; }
+.mappa-grid { display: grid; gap: 2rem; }
+.mappa-grid__body { margin-top: -.5rem; }
+@media (min-width: 900px) {
+  .mappa-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "head fig" "body fig";
+    column-gap: clamp(2.5rem, 5vw, 5rem); row-gap: 1.5rem; align-items: start; }
+  .mappa-grid__head { grid-area: head; } .mappa-grid__fig { grid-area: fig; align-self: center; }
+  .mappa-grid__body { grid-area: body; margin-top: 0; }
 }
+.mappa .mp-rotta { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s cubic-bezier(.45,0,.2,1) .4s; }
+.mappa.is-in .mp-rotta, [data-reveal].is-in .mappa .mp-rotta { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) { .mappa .mp-rotta { stroke-dashoffset: 0; transition: none; } }
+
+/* Facciata del tour Street View: l'iframe di Google si carica solo al clic */
+.embed-facade { position: relative; display: block; width: 100%; border: 0; padding: 0; cursor: pointer;
+  border-radius: var(--r-lg); overflow: hidden; background: var(--ink); aspect-ratio: 16 / 9; }
+.embed-facade img { width: 100%; height: 100%; object-fit: cover; opacity: .72; transition: opacity var(--t), transform var(--t); }
+.embed-facade:hover img { opacity: .6; transform: scale(1.02); }
+.embed-facade__cta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: .6rem; padding: .9rem 1.3rem; border-radius: 999px;
+  background: #fff; color: var(--ink); font-weight: 700; font-size: var(--fs-sm); white-space: nowrap; box-shadow: var(--sh-2); }
+.embed-facade__note { position: absolute; left: 1rem; right: 1rem; bottom: .9rem; color: #fff; font-size: var(--fs-xs); text-align: center; opacity: .9; }
+.embed-frame { border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 16 / 9; }
+.embed-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 .hours { border-top: 1px solid var(--line-soft); }
 .hours li {
@@ -1390,3 +1425,67 @@ body.hero-scuro .header:not(.is-stuck) .burger span::after { background: #FFFDF9
   border-radius: var(--r-lg);
   padding: clamp(1rem, 3vw, 2rem);
 }
+
+/* Video dello studio (facciata) */
+.vcard { margin: 0; }
+.vcard__btn, .vcard .embed-live { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9;
+  border: 0; padding: 0; border-radius: var(--r-lg); overflow: hidden; background: var(--ink); cursor: pointer; }
+.vcard__btn img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity var(--t); }
+.vcard__btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,36,60,0) 45%, rgba(8,36,60,.45)); }
+.vcard__btn:hover img { transform: scale(1.03); }
+.vcard__play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 4.25rem; height: 4.25rem; margin: -2.125rem 0 0 -2.125rem;
+  border-radius: 50%; background: rgba(255,255,255,.94); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(8,36,60,.3);
+  transition: transform var(--t); }
+.vcard__play svg { width: 1.6rem; height: 1.6rem; margin-left: .2rem; fill: var(--brand-700); }
+.vcard__btn:hover .vcard__play, .vcard__btn:focus-visible .vcard__play { transform: scale(1.08); }
+.vcard figcaption { margin-top: .8rem; display: grid; gap: .15rem; font-size: var(--fs-sm); line-height: 1.45; }
+.vcard figcaption b { font-weight: 650; color: var(--ink); }
+.vcard figcaption span { color: var(--muted); font-size: var(--fs-xs); }
+.bg-dark .vcard figcaption b { color: #FFFDF9; }
+.bg-dark .vcard figcaption span { color: var(--su-scuro); }
+.vcard--lg .vcard__play { width: 5.25rem; height: 5.25rem; margin: -2.625rem 0 0 -2.625rem; }
+.vgrid { display: grid; gap: clamp(1.25rem, 2.5vw, 2rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.ba-single { max-width: 44rem; }
+.embed-facade + .embed-live, .embed-live { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-lg); display: block; }
+
+/* Pagina trattamento: hero con fotografia */
+.pagehero--tratt .hero__grid { align-items: center; }
+.herofoto { margin: 0; position: relative; max-width: 30rem; justify-self: end; width: 100%; }
+.herofoto img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-xl, 28px); box-shadow: var(--sh-2); }
+.herofoto figcaption { margin-top: .6rem; font-size: var(--fs-xs); color: var(--muted-2); text-align: right; }
+.pagehero--paura .herofoto figcaption { color: var(--su-scuro-2); }
+@media (max-width: 899px) {
+  .herofoto { justify-self: stretch; max-width: none; }
+  .herofoto img { aspect-ratio: 4 / 3; }
+}
+.pagehero--tratt .keyfacts { box-shadow: var(--sh-1); }
+
+/* Introduzione con riepilogo a lato */
+.intro-grid { display: grid; gap: clamp(2rem, 4vw, 4rem); }
+@media (min-width: 900px) {
+  .intro-grid { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; }
+  .aside-card { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+}
+.intro-grid .prose { max-width: 44rem; }
+.aside-card { display: grid; gap: 1rem; padding: 1.4rem; border: 1px solid var(--line-soft); border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--sh-1); }
+.aside-card__who { display: grid; grid-template-columns: 3.5rem 1fr; gap: .9rem; align-items: center; color: inherit; text-decoration: none; }
+.aside-card__who img { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--paper-2); }
+.aside-card__who > span { display: grid; gap: .1rem; font-size: var(--fs-xs); color: var(--muted); line-height: 1.35; }
+.aside-card__who small { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted-2); }
+.aside-card__who b { font-size: var(--fs-sm); color: var(--ink); font-weight: 650; }
+.aside-card__price { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .9rem 0; border-block: 1px solid var(--line-soft); font-size: var(--fs-sm); color: var(--muted); }
+.aside-card__price b { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; color: var(--accent-700); white-space: nowrap; }
+.aside-card__tel { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; font-weight: 650; font-size: var(--fs-sm); color: var(--brand-700); text-decoration: none; }
+.aside-card__tel svg { width: 1rem; height: 1rem; }
+
+/* Scheda trattamento con fotografia */
+.tcard--foto { padding: 0; }
+.tcard__img { aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper-2); }
+.tcard__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.tcard--foto:hover .tcard__img img { transform: scale(1.04); }
+.tcard__body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 1.3rem 1.4rem 1.4rem; }
+.tcard--foto .tcard__link { position: static; color: inherit; text-decoration: none; }
+.tcard--foto .tcard__link::after { content: ""; position: absolute; inset: 0; }
+.tcard--foto .tcard__link:focus-visible { outline: none; }
+.tcard--foto:focus-within { outline: 2px solid var(--brand-500); outline-offset: 3px; }
+.pagehero__mark { display: none; }

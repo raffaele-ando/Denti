@@ -7,6 +7,26 @@ from ui import ico, stelle
 from shell import rel, media_slot, wa_link, orari_lista
 
 
+# ═══════════════════════════════════════════════════════ SCHEDA TRATTAMENTO
+def tcard(t, depth=0, h="h3"):
+    """Scheda di un trattamento con fotografia, nome, una riga e il prezzo."""
+    r = rel(depth)
+    p = t["prezzi"][0] if t.get("prezzi") else None
+    prezzo = ""
+    if p:
+        v = p[1].replace(",00", "")
+        v = v if ("€" in v or "/" in v) else v + " €"
+        prezzo = f'<div class="tcard__price"><span>{p[0]}</span><b>{v}</b></div>'
+    return f'''<article class="tcard tcard--foto" data-reveal>
+  <div class="tcard__img"><img src="{r}assets/img/foto/{t['slug']}-560.webp" width="560" height="700" alt="" loading="lazy" decoding="async"></div>
+  <div class="tcard__body">
+    <{h}><a class="tcard__link" href="{r}trattamenti/{t['slug']}.html">{t['nav']}</a></{h}>
+    <p>{t['breve']}</p>
+    {prezzo}
+  </div>
+</article>'''
+
+
 # ═══════════════════════════════════════════════════════════ PRIMA / DOPO
 CASI = {
     # La didascalia porta le informazioni che la fotografia non contiene:
@@ -48,26 +68,17 @@ def _slider(caso, depth=0):
 def prima_dopo(depth=0, caso=None, titolo=None):
     """Griglia prima/dopo. Se `caso` è indicato mostra solo quello + slot."""
     if caso:
-        corpo = f'<div class="grid g2">{_slider(caso, depth)}' + \
-            media_slot("Foto · prima e dopo", "Secondo caso clinico dello stesso trattamento",
-                       "Protocollo standardizzato: stessa focale, flash anulare, retrattori e bilanciamento del bianco fissato.",
-                       ar="4/3", scena="prima-dopo") + '</div>'
+        corpo = f'<div class="ba-single">{_slider(caso, depth)}</div>'
         tit = titolo or "Quanto ci è voluto, in questo caso"
     else:
-        slot = media_slot("Foto · prima e dopo", "Caso di implantologia a carico immediato",
-                          "Serie standard: frontale, laterale destra e sinistra, occlusale. Consenso scritto archiviato.",
-                          ar="4/3", scena="prima-dopo") + media_slot(
-            "Foto · prima e dopo", "Caso di estetica con faccette",
-            "Stessa illuminazione e stessa distanza nelle due sessioni, nessun ritocco oltre il bilanciamento del colore.",
-            ar="4/3", scena="faccetta")
-        corpo = f'<div class="grid g2">{_slider("riabilitazione", depth)}{_slider("ortodonzia", depth)}{slot}</div>'
+        corpo = f'<div class="grid g2">{_slider("riabilitazione", depth)}{_slider("ortodonzia", depth)}</div>'
         tit = titolo or "Quanto ci è voluto, e quanto è costato"
 
     return f'''
 <section class="section">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">4</span>Casi clinici</span>
+      <span class="eyebrow">Casi clinici</span>
       <h2 class="mt-4">{tit}</h2>
       <p class="lead">Pazienti dello studio, che hanno firmato per pubblicare le loro
       fotografie. Stessa luce, stessa distanza e stesso obiettivo nelle due sessioni:
@@ -110,7 +121,7 @@ def striscia_team(depth=0):
   <div class="wrap">
     <div class="between section-head" style="max-width:none;align-items:flex-end" data-reveal>
       <div style="max-width:40rem">
-        <span class="eyebrow has-n"><span class="eyebrow__n">5</span>L'équipe</span>
+        <span class="eyebrow">L'équipe</span>
         <h2 class="mt-4">Ciascuno fa una disciplina sola, tutti i giorni</h2>
         <p class="lead">La Dott.ssa Gibelli si occupa solo di ortodonzia dal 2003. Il Dott. De Giovanni
         di parodontologia e chirurgia. La Dott.ssa Tuo solo di bambini. E il Dott. Piccardo, prima di
@@ -235,35 +246,84 @@ def blocco_convenzioni(depth=0):
 
 
 # ══════════════════════════════════════════════════════════════════ MAPPA
+# Mappa disegnata da build/mappa.py sui dati OpenStreetMap: niente iframe di
+# Google, quindi nessun cookie di terze parti prima del consenso, e i colori
+# sono quelli dello studio. Il percorso a piedi da Brignole è misurato, non
+# stimato: la cifra in metri e minuti viene dal motore di instradamento.
+import json as _json
+from pathlib import Path as _Path
+MAPPA = _json.loads((_Path(__file__).parent / "dati/mappa.json").read_text())
+
+
+def mappa_svg(depth=0):
+    r = rel(depth)
+    m = MAPPA
+    sx, sy = m["studio"]; bx, by = m["brignole"]; vx, vy = m["vittoria"]
+    vie = "".join(
+        f'<path id="via-{i}" d="M{p.replace(" ", " L")}" fill="none"/>'
+        f'<text class="mp-via"><textPath href="#via-{i}" startOffset="50%" text-anchor="middle">{n}</textPath></text>'
+        for i, (n, p) in enumerate(m["vie"].items()))
+    return f'''<figure class="mappa" data-reveal>
+  <svg viewBox="360 250 920 690" preserveAspectRatio="xMidYMid slice" role="img"
+       aria-labelledby="mappa-t">
+    <title id="mappa-t">Mappa: lo studio in Via Maragliano 5 e il percorso a piedi dalla stazione Genova Brignole, {m["metri"]} metri</title>
+    <image href="{r}assets/img/mappa/base.webp" x="0" y="0" width="{m["w"]}" height="{m["h"]}"/>
+    {vie}
+    <polyline points="{m["percorso"]}" class="mp-casing"/>
+    <polyline points="{m["percorso"]}" class="mp-rotta" pathLength="1"/>
+    <g transform="translate({vx} {vy})">
+      <rect x="-17" y="-17" width="34" height="34" rx="8" class="mp-p"/>
+      <text y="9" text-anchor="middle" class="mp-p-t">P</text>
+      <text x="-28" y="9" text-anchor="end" class="mp-lbl">Piazza della Vittoria</text>
+    </g>
+    <g transform="translate({bx} {by})">
+      <circle r="19" class="mp-treno"/>
+      <path d="M-7 -9h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-14a3 3 0 0 1-3-3v-10a3 3 0 0 1 3-3zM-10 0h20M-5 7l-4 6M5 7l4 6" class="mp-treno-i"/>
+      <text x="0" y="-32" text-anchor="middle" class="mp-lbl">Genova Brignole</text>
+    </g>
+    <g transform="translate({sx} {sy})" class="mp-studio">
+      <path d="M0 0c-14-18-24-30-24-44a24 24 0 0 1 48 0c0 14-10 26-24 44z"/>
+      <path d="M-3 -54h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#fff"/>
+    </g>
+    <g transform="translate({sx - 20} {sy + 22})">
+      <rect x="0" y="0" width="300" height="74" rx="14" class="mp-card"/>
+      <text x="18" y="32" class="mp-card-t">Studio Piccardo</text>
+      <text x="18" y="58" class="mp-card-s">Via Maragliano 5, piano terra</text>
+    </g>
+    <g transform="translate({(sx + bx) // 2 + 70} {(sy + by) // 2 - 40})">
+      <rect x="0" y="0" width="210" height="44" rx="22" class="mp-dist"/>
+      <text x="105" y="29" text-anchor="middle" class="mp-dist-t">{m["metri"]} m · {m["minuti"]} min a piedi</text>
+    </g>
+  </svg>
+  <figcaption>Percorso pedonale dall'uscita della stazione Brignole. Dati cartografici
+  © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+  percorso calcolato con OSRM.</figcaption>
+</figure>'''
+
+
 def mappa(depth=0, compatta=False):
     r = rel(depth)
-    embed = (f"https://www.google.com/maps?q={S['lat']},{S['lng']}"
-             f"&z=16&hl=it&output=embed")
     mezzi = f'''<ul class="ticks">
-  <li>{ico('treno')}<span><b>In treno.</b> Scendi a Genova Brignole e in cinque minuti a piedi sei in Via Maragliano.</span></li>
-  <li>{ico('bus')}<span><b>In bus.</b> Fermano in Via XX Settembre o in Via Macaggi le linee 14, 15, 17, 18, 19, 20, 30, 33, 36, 37, 39, 40, 42, 44, 46 e 47.</span></li>
-  <li>{ico('auto')}<span><b>In auto.</b> Esci a Genova Ovest e segui le indicazioni per Genova Centro. Nel cortile interno abbiamo <b>tre posti auto gratuiti</b> riservati ai pazienti: basta chiederli in segreteria quando prenoti. In alternativa il parcheggio di Piazza della Vittoria dista cinque minuti.</span></li>
-  <li>{ico('accessibile')}<span><b>Accessibilità.</b> Dalla strada alla poltrona è tutto in piano, secondo quanto prevede il D.M. 236/89. Il bagno è attrezzato per persone con disabilità e ha il fasciatoio.</span></li>
+  <li>{ico('treno')}<span><b>In treno.</b> Dalla stazione Genova Brignole sono {MAPPA["metri"]} metri a piedi, circa {MAPPA["minuti"]} minuti.</span></li>
+  <li>{ico('bus')}<span><b>In autobus.</b> Le linee 14, 15, 17, 18, 19, 20, 30, 33, 36, 37, 39, 40, 42, 44, 46 e 47 fermano in Via XX Settembre o in Via Macaggi.</span></li>
+  <li>{ico('auto')}<span><b>In auto.</b> Uscita Genova Ovest, poi indicazioni per Genova Centro. Nel cortile interno ci sono <b>tre posti auto gratuiti</b> per i pazienti, da chiedere in segreteria quando prenoti. Il parcheggio più vicino è quello di Piazza della Vittoria.</span></li>
+  <li>{ico('accessibile')}<span><b>Accessibilità.</b> Dalla strada alla poltrona è tutto in piano (D.M. 236/89). Il bagno è attrezzato per persone con disabilità e ha il fasciatoio.</span></li>
 </ul>'''
     return f'''
 <section class="section bg-paper2" id="dove-siamo">
-  <div class="wrap split">
-    <div data-reveal="left">
+  <div class="wrap mappa-grid">
+    <div class="mappa-grid__head" data-reveal>
       <span class="eyebrow">Dove siamo</span>
-      <h2 class="mt-4">Ci arrivi a piedi da <span class="accent-i">Brignole</span>, o parcheggi dentro</h2>
-      <p class="lead mt-6">{S['via']}, {S['cap']} {S['citta']}. Lo studio è al piano terra e si
-      entra direttamente dalla strada, tutto in piano.</p>
+      <h2 class="mt-4">Via Maragliano 5, fra Brignole e Via XX Settembre</h2>
+      <p class="lead mt-6">Lo studio è al piano terra e si entra direttamente dalla strada.</p>
+    </div>
+    <div class="mappa-grid__fig">{mappa_svg(depth)}</div>
+    <div class="mappa-grid__body" data-reveal>
       {mezzi}
       <div class="mt-8 row gap-3">
         <a class="btn btn--ghost" href="{S['gmaps']}" target="_blank" rel="noopener">{ico('pin')} Apri in Google Maps</a>
         <a class="btn btn--ghost" href="{r}contatti.html">Orari e contatti</a>
       </div>
-    </div>
-    <div data-reveal="right">
-      <div class="map-embed">
-        <iframe src="{embed}" title="Mappa: {S['via']}, {S['citta']}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      </div>
-      <div class="mt-6">{orari_lista()}</div>
     </div>
   </div>
 </section>'''

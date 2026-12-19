@@ -6,10 +6,37 @@ from content import (STUDIO as S, TARIFFARIO, CONVENZIONI, TEAM, TEAM_BY_SLUG,
 from trattamenti import TRATTAMENTI, TRATT_BY_SLUG
 from ui import ico, diagramma, stelle, barre_temi
 from shell import (head, header, footer, cta_finale, media_slot, breadcrumb,
-                   rel, wa_link, orari_lista, rating_badge, foto)
+                   rel, wa_link, orari_lista, rating_badge, foto, video)
 from componenti import (blocco_recensioni, blocco_convenzioni, mappa,
                         form_preventivo, scheda_membro, drawer_persona,
-                        prima_dopo)
+                        prima_dopo, tcard)
+
+
+# Fotografie di repertorio della hero (build/foto_stock.py): testo alternativo
+# e didascalia. La didascalia dice che cosa si vede, e non lascia intendere
+# che l'oggetto o la stanza siano dello studio.
+HERO_FOTO = {
+    "paura-del-dentista": ("Poltrona odontoiatrica vuota accanto a una finestra, luce del giorno",
+                           "Fotografia di repertorio."),
+    "implantologia": ("Mano con guanto che tiene un impianto in titanio con la corona avvitata sopra",
+                      "Un impianto con la sua corona. Fotografia di repertorio."),
+    "invisalign-ortodonzia": ("Allineatore trasparente appoggiato sulle mani di un clinico",
+                              "Un allineatore trasparente. Fotografia di repertorio."),
+    "estetica-del-sorriso": ("Scala colori per ceramica dentale, con le sigle delle tinte",
+                             "La scala colori con cui si sceglie la tinta. Fotografia di repertorio."),
+    "protesi-e-corone": ("Mani di un odontotecnico che stratificano la ceramica su una corona con un pennello",
+                         "Stratificazione della ceramica su una corona. Fotografia di repertorio."),
+    "cure-conservative": ("Specchietto e sonda odontoiatrica su fondo chiaro",
+                          "Specchietto e sonda. Fotografia di repertorio."),
+    "chirurgia-orale": ("Strumenti chirurgici sterili disposti su un vassoio e su un telo",
+                        "Uno strumentario chirurgico. Fotografia di repertorio."),
+    "igiene-e-prevenzione": ("Spazzolini in fila su un piano di marmo chiaro",
+                             "Fotografia di repertorio."),
+    "bambini": ("Spazzolini per bambini in colori pastello, con palline colorate",
+                "Fotografia di repertorio."),
+    "urgenze": ("Mano con guanto che orienta la lampada di un riunito",
+                "Fotografia di repertorio."),
+}
 
 
 # ══════════════════════════════════════════════════ PAGINA TRATTAMENTO
@@ -39,19 +66,23 @@ def trattamento(t):
     out += header(d, "trattamenti")
     out += '<main id="main">'
 
-    # ── hero
-    media = ""
-    if t.get("hero_media"):
-        hm = t["hero_media"]
-        media = f'<div data-reveal="scale" style="--d:180ms">{media_slot("Foto", hm["testo"], hm["nota"], ar=hm["ar"], scena=hm.get("scena", "poltrona"))}</div>'
-    colonne = "hero__grid" if media else ""
+    # ── hero: fotografia di repertorio (oggetti e mani, mai finti pazienti)
+    alt, cap = HERO_FOTO[slug]
+    media = f'''<figure class="herofoto" data-reveal="scale" style="--d:140ms">
+      <img src="{r}assets/img/foto/{slug}.webp" srcset="{r}assets/img/foto/{slug}-560.webp 560w, {r}assets/img/foto/{slug}.webp 960w"
+           sizes="(min-width: 900px) 34vw, 92vw" width="960" height="1200" alt="{alt}" fetchpriority="high">
+      <figcaption>{cap}</figcaption>
+    </figure>'''
     variante = {"Ho paura": "paura", "Voglio un sorriso migliore": "valore",
                 "Mi manca un dente": "valore"}.get(t["gruppo"], "cura")
+    kf = "".join(
+        f'<div class="keyfact"><dt>{a}</dt><dd>{b}{f"<small>{c}</small>" if c else ""}</dd></div>'
+        for a, b, c in t["keyfacts"]
+    )
     out += f'''
-<section class="pagehero pagehero--{variante}">
-  <span class="pagehero__mark">{ico(t['icona'])}</span>
-  <div class="wrap {colonne}">
-    <div{'' if media else ' style="max-width:52rem"'}>
+<section class="pagehero pagehero--{variante} pagehero--tratt">
+  <div class="wrap hero__grid">
+    <div>
       {breadcrumb(d, [("Trattamenti", "trattamenti.html"), (t["nav"], None)])}
       <span class="famiglia" data-reveal><span class="ico">{ico(t['icona'])}</span>{t['gruppo']}</span>
       <h1 class="mt-6" data-reveal style="--d:60ms">{t['h1']}</h1>
@@ -63,21 +94,28 @@ def trattamento(t):
     </div>
     {media}
   </div>
+  <div class="wrap"><dl class="keyfacts mt-12" data-reveal>{kf}</dl></div>
 </section>'''
 
-    # ── dati chiave
-    kf = "".join(
-        f'<div class="keyfact"><dt>{a}</dt><dd>{b}{f"<small>{c}</small>" if c else ""}</dd></div>'
-        for a, b, c in t["keyfacts"]
-    )
-    out += f'<section class="section-sm"><div class="wrap"><dl class="keyfacts" data-reveal>{kf}</dl></div></section>'
-
-    # ── testo introduttivo
+    # ── testo introduttivo, con il riepilogo a lato
+    m = TEAM_BY_SLUG[t["clinico"]]
     blocchi = "".join(f'<h3>{tit}</h3><p>{txt}</p>' for tit, txt in t["intro"])
+    p0 = t["prezzi"][0] if t.get("prezzi") else None
+    prezzo_aside = (f'<div class="aside-card__price"><span>{p0[0]}</span><b>{p0[1]} €</b></div>'
+                    if p0 else "")
     out += f'''
-<section class="section-sm">
-  <div class="wrap">
-    <div class="prose" data-reveal style="max-width:46rem">{blocchi}</div>
+<section class="section">
+  <div class="wrap intro-grid">
+    <div class="prose" data-reveal>{blocchi}</div>
+    <aside class="aside-card" data-reveal="right" aria-label="Riepilogo">
+      <a class="aside-card__who" href="{r}team.html">
+        <img src="{r}assets/img/team/{m['slug']}.webp" width="96" height="120" alt="" loading="lazy">
+        <span><small>Se ne occupa</small><b>{m['nome']}</b><span>{m['ruolo']}</span></span>
+      </a>
+      {prezzo_aside}
+      <a class="btn btn--block" href="{S['booking']}" target="_blank" rel="noopener">{ico('calendario')} Prenota</a>
+      <a class="aside-card__tel" href="tel:{S['tel']}">{ico('telefono')} {S['tel_display']}</a>
+    </aside>
   </div>
 </section>'''
 
@@ -103,7 +141,7 @@ def trattamento(t):
 <section class="section sec--1 bg-paper2">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">1</span>Come funziona</span>
+      <span class="eyebrow">Come funziona</span>
       <h2 class="mt-4">{t['diagramma_titolo']}</h2>
       <p class="lead">{t['diagramma_sub']}</p>
     </div>
@@ -124,7 +162,7 @@ def trattamento(t):
 <section class="section">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">2</span>Onestamente</span>
+      <span class="eyebrow">Onestamente</span>
       <h2 class="mt-4">{t['fit_titolo']}</h2>
     </div>
     <div class="fit" data-reveal>
@@ -149,7 +187,7 @@ def trattamento(t):
 <section class="section bg-tint">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">3</span>Le prove</span>
+      <span class="eyebrow">Le prove</span>
       <h2 class="mt-4">{t.get('prove_h2', 'Come è organizzato questo trattamento')}</h2>
     </div>
     <div class="grid g3" data-stagger="90">{prove}</div>
@@ -157,7 +195,6 @@ def trattamento(t):
 </section>'''
 
     # ── il clinico
-    m = TEAM_BY_SLUG[t["clinico"]]
     cv = "".join(f'<div class="cv-item"><time>{a}</time><span>{b}</span></div>' for a, b in m["cv"][:6])
     out += f'''
 <section class="section">
@@ -169,7 +206,7 @@ def trattamento(t):
       </div>
     </div>
     <div data-reveal="right">
-      <span class="eyebrow has-n"><span class="eyebrow__n">4</span>Chi se ne occupa</span>
+      <span class="eyebrow">Chi se ne occupa</span>
       <h2 class="mt-4">{m['nome']}</h2>
       <p class="small muted mt-2">{m['ruolo']}</p>
       <p class="lead mt-6">{m['sintesi']}</p>
@@ -189,7 +226,7 @@ def trattamento(t):
 <section class="section bg-paper2" id="prezzo">
   <div class="wrap split">
     <div data-reveal="left">
-      <span class="eyebrow has-n"><span class="eyebrow__n">5</span>Prezzo</span>
+      <span class="eyebrow">Prezzo</span>
       <h2 class="mt-4">Quanto costa</h2>
       <p class="lead mt-6">Dopo la prima visita ricevi un preventivo scritto con le lavorazioni
       una per una, i tempi previsti e il totale, alle cifre del tariffario pubblico.</p>
@@ -214,7 +251,7 @@ def trattamento(t):
 <section class="section">
   <div class="wrap" style="max-width:56rem">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">6</span>Domande frequenti</span>
+      <span class="eyebrow">Domande frequenti</span>
       <h2 class="mt-4">Le domande che ci fanno più spesso</h2>
     </div>
     <div class="acc" data-single data-reveal>{faq}</div>
@@ -222,15 +259,11 @@ def trattamento(t):
 </section>'''
 
     # ── correlati
-    corr = "".join(f'''<a class="tcard" href="{c}.html" data-reveal>
-  <div class="tcard__top"><div class="icon-box">{ico(TRATT_BY_SLUG[c]['icona'])}</div></div>
-  <h3>{TRATT_BY_SLUG[c]['nav']}</h3>
-  <p>{TRATT_BY_SLUG[c]['breve']}</p>
-</a>''' for c in t["correlati"])
+    corr = "".join(tcard(TRATT_BY_SLUG[c], d) for c in t["correlati"])
     out += f'''
 <section class="sec--3">
   <div class="wrap">
-    <h3 class="mb-6" data-reveal>Se stai valutando questo, spesso serve anche</h3>
+    <h3 class="mb-6" data-reveal>Trattamenti collegati</h3>
     <div class="grid g3" data-stagger="80">{corr}</div>
   </div>
 </section>'''
@@ -249,13 +282,7 @@ def hub_trattamenti():
 
     sezioni = ""
     for g, lista in gruppi.items():
-        cards = "".join(f'''<a class="tcard" href="trattamenti/{t['slug']}.html" data-reveal>
-  <div class="tcard__top"><div class="icon-box{' icon-box--accent' if t.get('premium') else ''}">{ico(t['icona'])}</div>
-  {'<span class="pill pill--accent">Alta specializzazione</span>' if t.get('premium') else ''}</div>
-  <h3>{t['nav']}</h3>
-  <p>{t['breve']}</p>
-  <div class="tcard__price"><span>{t['prezzi'][0][0]}</span><b>{t['prezzi'][0][1].replace(',00','')}{'' if '/' in t['prezzi'][0][1] or '€' in t['prezzi'][0][1] else ' €'}</b></div>
-</a>''' for t in lista)
+        cards = "".join(tcard(t, d) for t in lista)
         sezioni += f'''<div class="mt-16">
   <h2 class="mb-6" data-reveal>{g}</h2>
   <div class="grid g3" data-stagger="80">{cards}</div>
@@ -277,12 +304,6 @@ def hub_trattamenti():
     La prima visita costa 110 euro in tutti i casi.</p>
   </div>
 </section>
-<section class="section-sm">
-  <div class="wrap" style="max-width:52rem">
-    {foto(d, "sala-attesa", "La sala d'attesa dello studio, con i diplomi alle pareti e la carrozzina a disposizione",
-          "Via Maragliano 5. Da qui si passa per tutte le cure che seguono.", 332, 394, ar="16/9", lazy=False)}
-  </div>
-</section>
 <section class="section" style="padding-top:0"><div class="wrap">{sezioni}</div></section>'''
     out += blocco_convenzioni(d)
     out += cta_finale(d)
@@ -298,11 +319,9 @@ STUDIO_SEZIONI = [
          <p>Tutti i sistemi radiografici sono digitali, con un <b>abbattimento superiore all'80% della dose</b> rispetto alla pellicola tradizionale.
          Le radiografie e la TAC si fanno in questa stanza, e la diagnosi si chiude nella stessa seduta.</p>""",
          dati=[("TAC 3D", "Cone Beam, ossa facciali"), ("−80%", "dose radiante"), ("Scanner", "niente paste da impronta")],
-         foto=("sala-raggi", "L'ortopantomografo digitale nella sala raggi dello studio",
+         foto=("sala-raggi-ampia", "La sala raggi dello studio, con la TAC Cone Beam e l'ortopantomografo",
                "La sala raggi. Le radiografie e la TAC si eseguono qui, nella stessa seduta della visita.",
-               250, 208),
-         media=("Foto", "TAC Cone Beam, dettaglio ravvicinato del braccio e del sensore",
-                "Inquadratura stretta sul dettaglio, macchinario tagliato dai bordi.", "4/3", "radiologia")),
+               720, 362)),
     dict(id="sterilizzazione", occhiello="Sicurezza biologica", titolo="Ogni strumento arriva da te <span class='accent-i'>sigillato e datato</span>",
          testo="""<p>Sala di sterilizzazione separata, con pareti in smalto lavabile e disinfettabile
          certificate <b>HACCP UNI 11021:2002</b>. Due autoclavi di classe B, protocolli ISO 9001, e ogni kit
@@ -312,8 +331,8 @@ STUDIO_SEZIONI = [
          guanti e puntali, viene smaltito a fine seduta.</p>""",
          dati=[("2", "autoclavi classe B"), ("135 °C", "2 atm · 15 min"), ("ISO 9001", "tracciabilità")],
          diagramma="sterilizzazione",
-         media=("Foto", "Mani guantate che imbustano lo strumentario",
-                "Dettaglio delle mani e della busta, non panoramica della stanza.", "4/3", "sterilizzazione")),
+         foto=("sterilizzazione", "Un'autoclave nella sala di sterilizzazione dello studio, con il protocollo appeso accanto",
+               "La sala di sterilizzazione: una delle due autoclavi di classe B.", 460, 358)),
     dict(id="laboratorio", occhiello="Protesi", titolo="I ritocchi alla protesi si fanno mentre aspetti",
          testo="""<p>Laboratorio odontotecnico interno <b>iscritto al Ministero della Salute</b>, dove si realizzano
          protesi mobili, riparazioni immediate e tutte le protesi fisse in zirconia o composito con tecnologia CAD-CAM.</p>
@@ -322,9 +341,7 @@ STUDIO_SEZIONI = [
          dati=[("CAD-CAM", "zirconia e composito"), ("Stesso giorno", "riparazioni"), ("Min. Salute", "lab. iscritto")],
          foto=("laboratorio", "Il banco del laboratorio odontotecnico interno, con gli strumenti in uso",
                "Il banco del laboratorio, dentro lo studio. Le corone in zirconia nascono qui.",
-               454, 303),
-         media=("Foto", "Mani dell'odontotecnico su una corona in zirconia",
-                "Mani in azione sul manufatto, fresa o pennello in campo. Luce laterale.", "4/3", "laboratorio")),
+               454, 303)),
     dict(id="sicurezza", occhiello="Emergenze mediche", titolo="Attrezzati come un ambulatorio di emergenza",
          testo="""<p>Defibrillatore automatico, ossigeno, pallone ambu e cannule orofaringee, pulsossimetro,
          misuratori di pressione da braccio e da polso, misuratore digitale della glicemia e dell'INR.</p>
@@ -337,14 +354,13 @@ STUDIO_SEZIONI = [
          foto_doppia=[("defibrillatore", "Il defibrillatore semiautomatico appeso alla parete, sotto il cartello DAE",
                        "Il defibrillatore, in sala d'attesa.", 230, 307),
                       ("carrello-emergenze", "Il carrello delle emergenze con le scatole dei farmaci",
-                       "Il carrello: una scatola per ciascun quadro clinico.", 224, 204)],
-         media=None),
+                       "Il carrello: una scatola per ciascun quadro clinico.", 224, 204)]),
     dict(id="continuita", occhiello="Continuità", titolo="L'intervento va avanti anche se salta la corrente",
          testo="""<p>Un gruppo di continuità UPS garantisce alle tre zone operative <b>tre ore di autonomia</b>
          in caso di black-out. Significa che un intervento iniziato si porta a termine.</p>
          <p>Lo studio dispone inoltre di un piano antincendio a norma.</p>""",
          dati=[("3 ore", "di autonomia elettrica"), ("3", "zone operative protette")],
-         media=None),
+         foto=("ups", "Il gruppo di continuità dello studio", "Il gruppo di continuità.", 301, 318)),
     dict(id="accessibilita", occhiello="Accesso", titolo="Dalla strada alla poltrona <span class='accent-i'>è tutto in piano</span>",
          testo="""<p>Circa 300 mq al piano terra con accesso diretto dalla strada. L'intera struttura è stata
          progettata e realizzata ai fini del superamento e dell'eliminazione delle barriere architettoniche,
@@ -355,17 +371,16 @@ STUDIO_SEZIONI = [
          disposizione</b>. Per chi resta a casa è attivo il <b>servizio a domicilio</b>, con riunito
          portatile, anche presso case di cura.</p>""",
          dati=[("300 mq", "al piano terra"), ("236/89", "norma sulle barriere"), ("A domicilio", "su richiesta")],
-         foto=("sala-attesa", "La sala d'attesa con i diplomi alle pareti e la carrozzina a disposizione",
-               "La sala d'attesa: pavimento in piano, carrozzina a disposizione, diplomi alle pareti.",
-               332, 394),
-         media=("Foto", "Ingresso dalla strada, ripreso dal marciapiede",
-                "Riordinare prima dello scatto. Grandangolo moderato, verticali corrette.", "3/2", "ingresso")),
+         foto_doppia=[("sala-attesa", "La sala d'attesa con i diplomi alle pareti e la carrozzina a disposizione",
+                       "La sala d'attesa, con la carrozzina.", 332, 394),
+                      ("bagno", "Il bagno attrezzato con maniglioni e lavabo accessibile",
+                       "Il bagno attrezzato.", 455, 607)]),
     dict(id="parcheggio", occhiello="Parcheggio", titolo="Parcheggi nel cortile, <span class='accent-i'>gratis</span>",
          testo="""<p>Nel cortile interno attiguo allo studio sono disponibili <b>tre posti auto riservati ai pazienti,
          gratuiti e prenotabili</b> chiamando la segreteria quando fissi l'appuntamento.</p>
-         <p>In alternativa: Piazza della Vittoria a cinque minuti a piedi, Stazione Brignole a cinque minuti,
-         e una ventina di linee bus con fermata in Via XX Settembre o Via Macaggi.</p>""",
-         dati=[("3", "posti auto gratuiti"), ("5 min", "da Brignole"), ("20+", "linee bus")],
+         <p>In alternativa c'è il parcheggio di Piazza della Vittoria. La stazione Brignole è a 670 metri,
+         e sedici linee di autobus fermano in Via XX Settembre o in Via Macaggi.</p>""",
+         dati=[("3", "posti auto gratuiti"), ("670 m", "da Brignole a piedi"), ("16", "linee di autobus")],
          foto=("cortile", "Il cortile interno con il posto auto e l'ingresso dello studio",
                "Il cortile interno di Via Maragliano 5: tre posti riservati ai pazienti.",
                720, 479)),
@@ -436,12 +451,14 @@ def studio():
           sala raggi, sterilizzazione e laboratorio sono tutti su Google Street View. In sala d'attesa
           sono appesi i diplomi di laurea, i master e le specializzazioni di tutta l'équipe, e c'è
           il wi-fi con password.</p>
-          <div class="map-embed mt-8" data-reveal>
-            <iframe src="https://www.google.com/maps/embed?pb=!4v1523268454645!6m8!1m7!1sCAoSLEFGMVFpcFBqTUlxaDktbERtaUItU0lQUGx6SktwZHRzV2haN2ZSb2FKVjdk!2m2!1d44.40396939!2d8.9403753!3f218.3372179200444!4f-3.67608424969697!5f0.7820865974627469"
-                    title="Tour virtuale della sala d'attesa" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="mt-8" data-reveal>
+            <button type="button" class="embed-facade" data-embed="https://www.google.com/maps/embed?pb=!4v1523268454645!6m8!1m7!1sCAoSLEFGMVFpcFBqTUlxaDktbERtaUItU0lQUGx6SktwZHRzV2haN2ZSb2FKVjdk!2m2!1d44.40396939!2d8.9403753!3f218.3372179200444!4f-3.67608424969697!5f0.7820865974627469" data-embed-title="Tour virtuale dello studio su Google Street View">
+              <img src="{rel(d)}assets/img/studio/sala-attesa.webp" alt="" loading="lazy">
+              <span class="embed-facade__cta">{ico('pin')} Entra nel tour a 360°</span>
+              <span class="embed-facade__note">Il tour si apre da Google Maps: al clic Google riceve la tua visita.</span>
+            </button>
           </div>
-          <div class="mt-8">{media_slot("Video · 45″", "Tour dello studio in movimento continuo, senza voce",
-                    "Ripresa continua dall'ingresso alla poltrona, senza stacchi e senza voce fuori campo.", ar="16/9", scena="video")}</div>
+          <div class="mt-8">{video(d, "2vYZJpwyPqk")}</div>
         </section>
       </div>
     </div>
@@ -512,9 +529,7 @@ def team():
       </ul>
     </div>
     <div data-reveal="right">
-      {media_slot("Foto", "Ritratto d'équipe al completo, in studio, divisa uniforme, bianco e nero",
-                  "Divise uniformi per tutta l'équipe. Fondo chiaro, luce morbida, bianco e nero.",
-                  ar="4/5", dark=True, scena="equipe")}
+      {video(d, "E4OJmZhOll8", grande=True)}
     </div>
   </div>
 </section>
@@ -523,13 +538,16 @@ def team():
   <div class="wrap">
     <div class="section-head" data-reveal>
       <span class="eyebrow">Video</span>
-      <h2 class="mt-4">La domanda che si sentono fare più spesso</h2>
-      <p class="lead">Una clip di un minuto per ciascun clinico, girata in studio.</p>
+      <h2 class="mt-4">Le interviste ai clinici</h2>
+      <p class="lead">Servizi girati nello studio da Genova3000 e ZenaZone. Ciascuno parla della sua disciplina.</p>
     </div>
-    <div class="grid g3" data-stagger="80">
-      {media_slot("Video · 15″", "«La domanda che mi fanno più spesso». Dott. Piccardo", "Formato verticale, primo piano, fondo dello studio riconoscibile.", ar="4/3", scena="video")}
-      {media_slot("Video · 15″", "«La domanda che mi fanno più spesso». Dott.ssa Gibelli", "Una clip per ciascun clinico dell'équipe.", ar="4/3", scena="video")}
-      {media_slot("Video · 15″", "«La domanda che mi fanno più spesso». Dott. De Giovanni", "Stessa inquadratura e stesso fondo per tutte le clip.", ar="4/3", scena="video")}
+    <div class="vgrid">
+      {video(d, "j6FthrMnQho")}
+      {video(d, "I5IIqaLtkd4")}
+      {video(d, "WlLaTdyVj3w")}
+      {video(d, "vuXhQMA6HXM")}
+      {video(d, "wP_aYQtVPYM")}
+      {video(d, "EBKEXe6bLp8")}
     </div>
     <div class="mt-8 center">
       <a class="btn btn--ghost" href="{S['social']['youtube']}" target="_blank" rel="noopener">{ico('youtube')} Il canale YouTube dello studio</a>

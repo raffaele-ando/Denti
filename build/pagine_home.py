@@ -5,9 +5,9 @@ from content import STUDIO as S, RECENSIONI, TEMI_RECENSIONI, TEAM, CONVENZIONI
 from trattamenti import TRATT_BY_SLUG
 from ui import ico, stelle
 from shell import (head, header, footer, cta_finale, media_slot, rating_badge,
-                   rel, wa_link)
+                   rel, wa_link, video)
 from componenti import (blocco_recensioni, striscia_team, prima_dopo,
-                        blocco_convenzioni, mappa)
+                        blocco_convenzioni, mappa, tcard)
 
 
 def _pilastro(icona, titolo, testo, link, label, cls="", guida=False):
@@ -21,21 +21,7 @@ def _pilastro(icona, titolo, testo, link, label, cls="", guida=False):
 
 
 def _tcard(slug, depth=0):
-    t = TRATT_BY_SLUG[slug]
-    prezzo = t["prezzi"][0] if t.get("prezzi") else None
-    riga = ""
-    if prezzo:
-        riga = f'<div class="tcard__price"><span>{prezzo[0]}</span><b>{prezzo[1].replace(",00","")} €</b></div>' \
-            if "€" not in prezzo[1] and "/" not in prezzo[1] else \
-            f'<div class="tcard__price"><span>{prezzo[0]}</span><b>{prezzo[1]}</b></div>'
-    badge = '<span class="pill pill--accent">Alta specializzazione</span>' if t.get("premium") else ""
-    return f'''<article class="tcard" data-reveal>
-  <div class="tcard__top"><div class="icon-box">{ico(t['icona'])}</div>{badge}</div>
-  <h3>{t['nav']}</h3>
-  <p>{t['breve']}</p>
-  {riga}
-  <a class="tcard__link" href="{rel(depth)}trattamenti/{slug}.html"><span class="sr-only">{t['nav']}</span></a>
-</article>'''
+    return tcard(TRATT_BY_SLUG[slug], depth)
 
 
 INTENZIONI = [
@@ -118,7 +104,9 @@ def render():
         <div class="stat-n"><span data-count="{n}"{pl}>{n0}</span><span class="stat-suffix">{p}</span></div>
         <p class="stat-bar__lbl">{l}</p></div>'''.format(
             d=i * 70, n=n, p=p, l=l, pl=" data-plain" if plain else "",
-            n0=n if plain else "0")
+            # Il numero finale è già nell'HTML: senza JavaScript, o prima che
+            # il contatore parta, si legge la cifra giusta e non uno zero.
+            n0=n.replace(".", ",") if plain or "." in n else f"{int(n):,}".replace(",", "."))
         for i, (n, p, l, plain) in enumerate(numeri)
     )
     out += f'<section class="stat-bar"><div class="wrap"><div class="stat-bar__grid">{celle}</div></div></section>'
@@ -154,7 +142,7 @@ def render():
 <section class="section sec--1">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">1</span>Perché qui</span>
+      <span class="eyebrow">Perché qui</span>
       <h2 class="mt-4">Come si lavora in questo studio</h2>
       <p class="lead">Tre aspetti che valgono per tutte le cure, dalla seduta di igiene alla riabilitazione su impianti.</p>
     </div>
@@ -177,7 +165,7 @@ def render():
 <section class="section bg-paper2">
   <div class="wrap">
     <div class="section-head" data-reveal>
-      <span class="eyebrow has-n"><span class="eyebrow__n">2</span>Trattamenti</span>
+      <span class="eyebrow">Trattamenti</span>
       <h2 class="mt-4">Cosa ti porta qui?</h2>
     </div>
     <div class="intent" data-tabs data-reveal>
@@ -193,12 +181,10 @@ def render():
 <section class="section bg-dark">
   <div class="wrap split">
     <div data-reveal="left">
-      {media_slot("Video · 60″", "«Non ho sentito niente»: testimonianza di un paziente montata con il Dott. Piccardo che spiega la sedazione",
-                  "Il paziente racconta la sua seduta, il Dott. Piccardo spiega la sedazione. Volto in campo con liberatoria firmata, audio in presa diretta.",
-                  ar="4/3", dark=True, scena="video")}
+      {video(0, "M9EAyvsn49o", grande=True)}
     </div>
     <div data-reveal="right">
-      <span class="eyebrow has-n"><span class="eyebrow__n">3</span>Odontofobia</span>
+      <span class="eyebrow">Odontofobia</span>
       <h2 class="mt-4">Il livello di sedazione si stabilisce prima della seduta</h2>
       <p class="lead mt-6">La paura del dentista nasce quasi sempre da qualcosa che è successo
       davvero, spesso da bambini, e il corpo la ripropone appena riconosce il rumore del riunito
@@ -251,7 +237,7 @@ def render():
 <section class="section">
   <div class="wrap split">
     <div data-reveal="left">
-      <span class="eyebrow has-n"><span class="eyebrow__n">6</span>Prezzi</span>
+      <span class="eyebrow">Prezzi</span>
       <h2 class="mt-4">Il preventivo che ricevi è quello che paghi</h2>
       <p class="lead mt-6">Dalla seduta di igiene alla riabilitazione su impianti. Dopo la prima
       visita ricevi un preventivo scritto con il totale, e quel totale vale fino alla fine

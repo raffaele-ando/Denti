@@ -46,6 +46,20 @@ SCATTI = [
      "Il cortile interno con il posto auto e l'ingresso dello studio"),
     ("sala-attesa", "sala-attesa", (0, 8, 332, 402),
      "La sala d'attesa con i diplomi alle pareti e la carrozzina a disposizione"),
+    ("sterilizzazione", "la-zona-sterilizzazione", (472, 359, 932, 717),
+     "Un'autoclave della sala di sterilizzazione, con il protocollo appeso"),
+    ("zona-operativa", "zoneoperativedentista3", (0, 0, 456, 356),
+     "Una delle tre zone operative, con il riunito e il monitor"),
+    ("reception", "segretariadentista", (0, 40, 454, 609),
+     "Il banco della reception"),
+    ("ingresso", "dovesiamo3", (426, 0, 835, 310),
+     "L'ingresso su Via Maragliano, con la scritta DENTISTA sulla vetrina"),
+    ("ups", "salamacchine", (0, 0, 301, 318),
+     "Il gruppo di continuità che alimenta le zone operative"),
+    ("bagno", "bagnodisabili", (0, 0, 455, 607),
+     "Il bagno attrezzato, con i maniglioni e il lavabo accessibile"),
+    ("sala-raggi-ampia", "tac-dentale", (0, 0, 921, 463),
+     "La sala raggi con la TAC Cone Beam e l'ortopantomografo"),
 ]
 
 # Targhe da sfocare prima del ritaglio: (sorgente, riquadro).

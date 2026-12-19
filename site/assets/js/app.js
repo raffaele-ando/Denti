@@ -114,7 +114,10 @@
       // data-plain: niente separatore delle migliaia (anni, codici)
       const fmt = n => el.hasAttribute('data-plain')
         ? n.toFixed(dec).replace('.', ',')
-        : n.toLocaleString('it-IT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        : (() => { // separatori italiani senza dipendere dai dati di localizzazione del browser
+            const [i, f] = n.toFixed(dec).split('.');
+            return i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (f ? ',' + f : '');
+          })();
       if (RIDOTTO) { el.textContent = pre + fmt(fine) + post; return; }
       const durata = 1500, t0 = performance.now();
       const tick = t => {
@@ -425,6 +428,23 @@
       input.files = e.dataTransfer.files;
       if (eti) eti.textContent = nomi(input.files);
     });
+  });
+
+  /* ---- Video e tour: l'iframe si carica solo al clic ------------------ */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-yt], [data-embed]');
+    if (!b) return;
+    const src = b.dataset.yt
+      ? `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`
+      : b.dataset.embed;
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.title = b.dataset.ytTitle || b.dataset.embedTitle || 'Contenuto incorporato';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.className = 'embed-live';
+    b.replaceWith(f);
+    f.focus();
   });
 
   /* ---- Anno corrente nel footer --------------------------------------- */

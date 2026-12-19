@@ -1,7 +1,7 @@
 """Misura il contrasto reale di ogni testo renderizzato, non quello teorico."""
 import glob, sys
 from playwright.sync_api import sync_playwright
-CH = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"
+CH = "/opt/pw-browsers/chromium"
 
 JS = r"""(() => {
   const lum = c => { const [r,g,b] = c; const f = v => { v/=255; return v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4); };
