@@ -89,23 +89,36 @@ ferma con `prefers-reduced-motion`.
   «IDENTITÀ · Scheda clinica» in fondo;
 - marchio e favicon: `build/ui.py` (`marchio`), `build/make.py` (`favicon`).
 
-## La home: il dente in 3D
+## La home: l'impianto in 3D
 
-La home è un racconto a scorrimento costruito attorno a un molare in 3D
-(`site/assets/js/dente3d.js`, three.js). Il dente è fatto con gli stessi
-contorni degli schemi (`build/forme3d.py` li converte), estrusi in lastre:
-smalto, dentina con le radici, polpa. Scorrendo si apre negli strati, perde la
-radice e riceve un impianto in titanio con la corona; ogni passaggio è legato
-a un fatto dello studio (TAC in sede, sezione del dente, 4.000 impianti).
+La home è costruita come la pagina di un prodotto, attorno a un solo oggetto:
+un impianto dentale reso in 3D (`site/assets/js/impianto3d.js`, three.js).
+I tre pezzi sono generati dal codice, senza modelli scaricati:
 
-Il resto della pagina usa lo stesso registro: titoli giganti che salgono
-parola per parola, trattamenti in un nastro orizzontale, numeri a tutta
-larghezza, uno scontrino del tariffario che si stampa riga per riga, le
-recensioni in scorrimento continuo, un cursore e pulsanti magnetici.
+- la vite in titanio è una superficie con un filetto elicoidale vero (passo
+  0,8, profilo asimmetrico, punta arrotondata, colletto liscio), in titanio
+  sabbiato con riflessi anisotropi;
+- il moncone è un profilo tornito, in titanio anodizzato color champagne;
+- la corona è un molare in zirconia con quattro cuspidi e i solchi.
 
-Librerie, tutte nel sito (`assets/js/vendor/`): three.js 0.170 (MIT),
-GSAP 3.13 con ScrollTrigger, Lenis 1.3 (MIT). Si caricano solo in home.
+La luce viene da una mappa HDR di studio fotografico (Poly Haven,
+`studio_small_09`, CC0, in `site/assets/hdri/`). Scorrendo, l'impianto passa
+da destra al centro, gira, si scompone con le didascalie dei tre pezzi, si
+ricompone e infine la camera entra nella filettatura, dove compare il numero
+degli impianti inseriti dal 1999.
 
-Senza WebGL, senza JavaScript o con il movimento ridotto la pagina resta
-leggibile: le sezioni si mostrano come una pagina normale e il dente resta
-fermo o non compare.
+Sotto: una griglia di blocchi con i fatti dello studio (TAC, prima visita,
+orari, laboratorio, recensioni, sedazione, tasso zero, estratto del
+tariffario), l'elenco tipografico dei trattamenti con l'immagine che segue il
+cursore, l'équipe, le recensioni, le convenzioni, la mappa e la prenotazione.
+Fondo `#F5F5F7`, testo `#1D1D1F`, titoli a due toni.
+
+Librerie, tutte nel sito (`assets/js/vendor/`): three.js 0.170 con
+RGBELoader (MIT), GSAP 3.13 con ScrollTrigger, Lenis 1.3 (MIT). Si caricano
+solo in home.
+
+Senza JavaScript, senza WebGL o con il movimento ridotto si vede l'immagine
+fissa dell'impianto (`assets/img/impianto.webp`, resa dalla stessa scena) e le
+sezioni restano una pagina normale. Per rigenerare l'immagine fissa: aprire
+la scena con `setProgress(0)` su fondo trasparente a 600×660 e salvare lo
+screenshot a densità 2.

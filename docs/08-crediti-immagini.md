@@ -56,3 +56,11 @@ https://www.openstreetmap.org/copyright), scaricati tramite Overpass API.
 Il percorso a piedi dalla stazione Brignole è calcolato con OSRM sul profilo
 pedonale di routing.openstreetmap.de (FOSSGIS). L'attribuzione è nella
 didascalia della mappa.
+
+## Impianto in 3D
+
+La scena di `assets/js/impianto3d.js` è generata dal codice: nessun modello
+scaricato. La luce viene dalla mappa HDR `studio_small_09` di Poly Haven
+(https://polyhaven.com/a/studio_small_09), licenza CC0, salvata in
+`assets/hdri/studio_small_09_1k.hdr`. `assets/img/impianto.webp` è un
+fotogramma della stessa scena.

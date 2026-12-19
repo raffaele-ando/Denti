@@ -25,18 +25,32 @@ with sync_playwright() as p:
     check("mega menu elenca i 10 trattamenti", pg.locator(".mega__link").count() == 10,
           f"({pg.locator('.mega__link').count()})")
 
-    pg.mouse.move(200, 860); pg.wait_for_timeout(600)
+    pg.mouse.move(200, 860, steps=6); pg.wait_for_timeout(700)
     check("mega menu si chiude", not pg.locator(".mega").first.is_visible())
 
-    # racconto a scorrimento: il dente 3D e le sezioni
-    check("la scena 3D del dente c'è", pg.locator(".h3d__canvas").count() == 1)
-    check("il racconto è attivo", "is-live" in (pg.locator(".h3d").get_attribute("class") or ""))
-    check("il nastro elenca i 10 trattamenti", pg.locator(".nastro__card").count() == 10,
-          f"({pg.locator('.nastro__card').count()})")
-    check("i numeri dello studio ci sono", "4.000" in pg.locator(".numeri").inner_text())
+    # pagina prodotto: l'impianto 3D e le sezioni
+    check("la scena 3D dell'impianto c'è", pg.locator(".imp__canvas").count() == 1)
+    check("l'immagine fissa dell'impianto c'è", pg.locator(".imp__poster").count() == 1)
+    check("lo scorrimento è attivo", "is-live" in (pg.locator(".imp").get_attribute("class") or ""))
+    check("le 3 didascalie dei pezzi ci sono", pg.locator(".imp__lbl").count() == 3)
+    check("l'elenco ha i 10 trattamenti", pg.locator(".lista__r").count() == 10,
+          f"({pg.locator('.lista__r').count()})")
+    check("la griglia ha 8 blocchi", pg.locator(".bento .b").count() == 8)
+    check("il numero degli impianti c'è", "4.000" in pg.locator(".imp__macro").inner_text())
     check("nessun riferimento a 'Sai quanto spendi'", "Sai quanto spendi" not in pg.content())
+    # a metà del racconto le didascalie sono visibili
+    h = pg.evaluate("document.querySelector('.imp').offsetHeight - innerHeight")
+    pg.evaluate(f"window.scrollTo(0, {int(h * .45)})"); pg.wait_for_timeout(900)
+    check("a metà scorrimento le didascalie si accendono", pg.locator(".imp__lbl.is-on").count() == 3)
+    pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(400)
+    # l'immagine che segue il cursore sull'elenco dei trattamenti
+    pg.locator(".lista__r").nth(2).scroll_into_view_if_needed(); pg.wait_for_timeout(600)
+    pg.locator(".lista__r").nth(2).hover(); pg.wait_for_timeout(700)
+    op = float(pg.evaluate("getComputedStyle(document.querySelector('.lista__img')).opacity"))
+    check("passando su un trattamento compare la sua immagine", op > .5, f"(opacity={op})")
 
     # header sticky
+    pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
     pg.evaluate("window.scrollTo(0, 400)"); pg.wait_for_timeout(600)
     check("header diventa opaco allo scroll", "is-stuck" in (pg.locator(".header").get_attribute("class") or ""))
     pg.close()
