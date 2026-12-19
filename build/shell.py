@@ -111,7 +111,7 @@ def _mega_menu(depth):
     cols += f'''<div class="mega__promo">
   <div>
     <h5>Prima visita</h5>
-    <p class="mt-2">Visita completa, diagnosi e piano di cura scritto. Il preventivo che ricevi è quello che paghi.</p>
+    <p class="mt-2">Visita, diagnosi e preventivo scritto con le voci del tariffario.</p>
     <div class="stat-n mt-4" style="color:#F2E9D8;font-size:2.2rem">110&nbsp;€</div>
   </div>
   <a class="link-arrow" style="color:var(--brand-200)" href="{r}prezzi.html">Tutto il tariffario {ico('freccia')}</a>
@@ -188,7 +188,7 @@ def _mobile_bar():
 
 # ═════════════════════════════════════════════════════════════════ FOOTER
 def cta_finale(depth, titolo="La prima visita costa 110 euro",
-               testo="Comprende l'esame completo della bocca, le radiografie se servono, la diagnosi e il piano di cura scritto con tutti i costi."):
+               testo="Comprende la visita, la diagnosi e il preventivo scritto dei lavori, con le voci del tariffario pubblico."):
     return f'''<section class="section">
 <div class="wrap">
   <div class="cta-final" data-reveal>
@@ -256,11 +256,16 @@ def footer(depth):
         <li><a href="{S['booking']}" target="_blank" rel="noopener">Prenotazione online</a></li>
       </ul>
       <p class="mt-6" style="font-size:var(--fs-xs);color:var(--su-scuro-3)">{S['autorizzazione']}<br>
-      Direttore Sanitario: {S['dir_san']}</p>
+      Direttore Sanitario: {S['dir_san']}, iscritto all'albo {S['albo_ds']}</p>
     </div>
   </div>
+  <a class="footer__fesr" href="{r}note-legali.html#fesr">
+    <img src="{r}assets/img/brand/fesr.webp" width="720" height="329" loading="lazy"
+         alt="Coesione Italia 21-27 Liguria, Unione europea, Repubblica Italiana, Regione Liguria, FESR">
+    <span>Intervento cofinanziato dall'Unione europea, PR Liguria FESR 2021-2027, Azione 1.2.3</span>
+  </a>
   <div class="footer__legal">
-    <span>© <span data-year></span> {S['ragione_sociale']} · P. IVA da inserire</span>
+    <span>© <span data-year></span> {S['ragione_sociale']} · P. IVA {S['piva']} · REA {S['rea']} · Cap. soc. {S['capitale']} · Sede legale {S['sede_legale']} · {S['email']}</span>
     <span><a href="{r}note-legali.html">Note legali e privacy</a> · <a href="{r}note-legali.html#cookie">Cookie</a> · <a href="{r}sitemap.xml">Sitemap</a></span>
   </div>
 </div>

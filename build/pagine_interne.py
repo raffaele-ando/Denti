@@ -298,10 +298,10 @@ def hub_trattamenti():
   <div class="wrap" style="max-width:54rem">
     {breadcrumb(d, [("Trattamenti", None)])}
     <span class="eyebrow" data-reveal>Trattamenti</span>
-    <h1 class="mt-4" data-reveal style="--d:60ms">Dalla seduta di igiene alla riabilitazione su impianti</h1>
-    <p class="lead mt-6" data-reveal style="--d:120ms">Dieci schede, una per disciplina: che cosa
-    comporta il trattamento, quanto dura, quale clinico lo esegue e quanto costa a tariffario.
-    La prima visita costa 110 euro in tutti i casi.</p>
+    <h1 class="mt-4" data-reveal style="--d:60ms">I trattamenti dello studio</h1>
+    <p class="lead mt-6" data-reveal style="--d:120ms">Dieci schede, una per disciplina, ordinate
+    per il motivo che ti porta qui. Ognuna dice come si svolge il trattamento, chi lo esegue e
+    quanto costa. La prima visita costa 110 euro.</p>
   </div>
 </section>
 <section class="section" style="padding-top:0"><div class="wrap">{sezioni}</div></section>'''
@@ -313,77 +313,93 @@ def hub_trattamenti():
 
 # ══════════════════════════════════════════════════════════════ LO STUDIO
 STUDIO_SEZIONI = [
-    dict(id="tecnologia", occhiello="Diagnosi", titolo="La TAC per l'impianto si fa nella stessa visita",
-         testo="""<p>Sala raggi interna con <b>TAC Cone Beam 3D</b>, ortopantomografo con braccio tele e teleradiografo, tutti digitali.
-         Consente radiografie tridimensionali delle ossa facciali, panoramiche anche pediatriche, teleradiografie del cranio per l'ortodonzia, radiografie dei seni mascellari, dell'articolazione temporo-mandibolare e del carpo.</p>
-         <p>Tutti i sistemi radiografici sono digitali, con un <b>abbattimento superiore all'80% della dose</b> rispetto alla pellicola tradizionale.
-         Le radiografie e la TAC si fanno in questa stanza, e la diagnosi si chiude nella stessa seduta.</p>""",
-         dati=[("TAC 3D", "Cone Beam, ossa facciali"), ("−80%", "dose radiante"), ("Scanner", "niente paste da impronta")],
+    dict(id="tecnologia", occhiello="Sala raggi", titolo="Radiografie e TAC si fanno in studio",
+         testo="""<p>La sala raggi ha un ortopantomografo digitale con braccio tele e una TAC Cone Beam 3D.
+         Con l'ortopantomografo si fanno le panoramiche, anche per i bambini, le radiografie
+         dell'articolazione temporo-mandibolare e dei seni mascellari, le teleradiografie del cranio per
+         l'ortodonzia e la radiografia del carpo.</p>
+         <p>La TAC mostra quantità e qualità dell'osso prima di un impianto o di un innesto, e il dentista
+         la guarda con te per scegliere la terapia. I sistemi sono tutti digitali, con una dose di
+         radiazioni ridotta di oltre l'80%.</p>""",
+         dati=[("TAC 3D", "Cone Beam"), ("−80%", "dose di radiazioni"), ("0", "centri radiologici esterni")],
          foto=("sala-raggi-ampia", "La sala raggi dello studio, con la TAC Cone Beam e l'ortopantomografo",
-               "La sala raggi. Le radiografie e la TAC si eseguono qui, nella stessa seduta della visita.",
-               720, 362)),
-    dict(id="sterilizzazione", occhiello="Sicurezza biologica", titolo="Ogni strumento arriva da te <span class='accent-i'>sigillato e datato</span>",
-         testo="""<p>Sala di sterilizzazione separata, con pareti in smalto lavabile e disinfettabile
-         certificate <b>HACCP UNI 11021:2002</b>. Due autoclavi di classe B, protocolli ISO 9001, e ogni kit
-         imbustato ed etichettato con tracciabilità individuale.</p>
-         <p>A ogni cambio paziente si sostituiscono le pellicole protettive su maniglie, lampada e tastiere,
-         si disinfettano le superfici e le componenti idriche del riunito. Il monouso, cioè tovaglioli, aspirasaliva,
-         guanti e puntali, viene smaltito a fine seduta.</p>""",
-         dati=[("2", "autoclavi classe B"), ("135 °C", "2 atm · 15 min"), ("ISO 9001", "tracciabilità")],
+               "La sala raggi.", 720, 362)),
+    dict(id="zone-operative", occhiello="Zone operative", titolo="Tre poltrone operative",
+         testo="""<p>Lo studio ha tre zone operative, ciascuna con il suo riunito. Il gruppo di continuità
+         e la sala macchine, descritti più sotto, servono tutte e tre.</p>""",
+         dati=[("3", "zone operative")],
+         foto=("zona-operativa", "Una delle tre zone operative, con il riunito e il monitor",
+               "Una delle tre zone operative.", 456, 356)),
+    dict(id="sterilizzazione", occhiello="Sterilizzazione", titolo="Come vengono sterilizzati gli strumenti",
+         testo="""<p>La sala di sterilizzazione ha pareti in smalto lavabile e disinfettabile, certificate
+         HACCP UNI 11021-2002. Gli strumenti passano per il prelavaggio in vasca, il lavaggio a ultrasuoni,
+         la disinfezione e l'asciugatura nel Multisteril, l'imbustamento con termosigillatrice ed
+         etichetta, e infine l'autoclave: vapore a 135 °C, circa due atmosfere, almeno 15 minuti. Le
+         autoclavi sono due, di classe B, e i protocolli seguono la norma ISO 9001.</p>
+         <p>A ogni cambio paziente si disinfettano le superfici e le componenti idriche del riunito, e si
+         sostituisce la pellicola su maniglie, lampada e tastiere. Il materiale monouso esce con il
+         paziente e viene smaltito come rifiuto speciale.</p>""",
+         dati=[("2", "autoclavi classe B"), ("135 °C", "2 atm, 15 min"), ("ISO 9001", "protocolli")],
          diagramma="sterilizzazione",
          foto=("sterilizzazione", "Un'autoclave nella sala di sterilizzazione dello studio, con il protocollo appeso accanto",
-               "La sala di sterilizzazione: una delle due autoclavi di classe B.", 460, 358)),
-    dict(id="laboratorio", occhiello="Protesi", titolo="I ritocchi alla protesi si fanno mentre aspetti",
-         testo="""<p>Laboratorio odontotecnico interno <b>iscritto al Ministero della Salute</b>, dove si realizzano
-         protesi mobili, riparazioni immediate e tutte le protesi fisse in zirconia o composito con tecnologia CAD-CAM.</p>
-         <p>In pratica: le prove si fanno mentre sei sulla poltrona, i ritocchi cromatici si eseguono sul momento
-         e una protesi rotta si ripara <b>in giornata</b>, senza spedizioni e senza attese.</p>""",
-         dati=[("CAD-CAM", "zirconia e composito"), ("Stesso giorno", "riparazioni"), ("Min. Salute", "lab. iscritto")],
+               "La sala di sterilizzazione.", 460, 358)),
+    dict(id="laboratorio", occhiello="Laboratorio", titolo="Il laboratorio odontotecnico è dentro lo studio",
+         testo="""<p>Nel laboratorio interno si realizzano alcuni manufatti protesici e si riparano le
+         protesi, anche subito. Alcune lavorazioni si fanno con il paziente in studio, così il dentista e
+         l'odontotecnico possono controllare insieme il lavoro. Il Dott. Piccardo, prima della laurea in
+         odontoiatria, si è diplomato odontotecnico.</p>""",
+         dati=[("CAD-CAM", "zirconia e composito"), ("Riparazioni", "immediate")],
          foto=("laboratorio", "Il banco del laboratorio odontotecnico interno, con gli strumenti in uso",
-               "Il banco del laboratorio, dentro lo studio. Le corone in zirconia nascono qui.",
-               454, 303)),
-    dict(id="sicurezza", occhiello="Emergenze mediche", titolo="Attrezzati come un ambulatorio di emergenza",
-         testo="""<p>Defibrillatore automatico, ossigeno, pallone ambu e cannule orofaringee, pulsossimetro,
-         misuratori di pressione da braccio e da polso, misuratore digitale della glicemia e dell'INR.</p>
-         <p>Quattordici farmaci d'emergenza organizzati in scatole dedicate, una per ciascun quadro clinico:
-         arresto cardiaco e respiratorio, lipotimia, angina, aritmie, infarto, crisi ipertensiva, edema polmonare,
-         crisi asmatica, shock anafilattico, crisi epilettica, ictus, crisi ipoglicemica, emorragie da anticoagulanti.</p>
-         <p><b>Tutto il personale è formato BLSD</b> e ogni mese si tiene una riunione con esercitazione pratica
-         su manichino e defibrillatore trainer, perché una manovra si ricorda con le mani.</p>""",
-         dati=[("DAE", "defibrillatore in sede"), ("14", "farmaci d'emergenza"), ("Ogni mese", "esercitazione")],
+               "Il banco del laboratorio.", 454, 303)),
+    dict(id="sicurezza", occhiello="Emergenze mediche", titolo="Farmaci e strumenti per le emergenze mediche",
+         testo="""<p>In studio ci sono il defibrillatore (DAE), l'ossigeno, il pallone ambu con le cannule
+         orofaringee, il pulsossimetro, il misuratore di pressione da braccio e da polso e i misuratori
+         digitali della glicemia e dell'INR.</p>
+         <p>I farmaci d'emergenza sono divisi in scatole, una per ciascun quadro clinico: arresto cardiaco
+         e respiratorio, lipotimia, angina, aritmie, infarto, crisi ipertensiva, edema polmonare, crisi
+         asmatica, shock anafilattico e altri.</p>
+         <p>Ogni mese tutto il personale ripassa in una riunione le linee guida della rianimazione
+         cardiopolmonare e delle emergenze, con esercitazioni su manichino e defibrillatore trainer.</p>""",
+         dati=[("DAE", "defibrillatore"), ("Ogni mese", "esercitazione del personale")],
          foto_doppia=[("defibrillatore", "Il defibrillatore semiautomatico appeso alla parete, sotto il cartello DAE",
-                       "Il defibrillatore, in sala d'attesa.", 230, 307),
+                       "Il defibrillatore.", 230, 307),
                       ("carrello-emergenze", "Il carrello delle emergenze con le scatole dei farmaci",
-                       "Il carrello: una scatola per ciascun quadro clinico.", 224, 204)]),
-    dict(id="continuita", occhiello="Continuità", titolo="L'intervento va avanti anche se salta la corrente",
-         testo="""<p>Un gruppo di continuità UPS garantisce alle tre zone operative <b>tre ore di autonomia</b>
-         in caso di black-out. Significa che un intervento iniziato si porta a termine.</p>
-         <p>Lo studio dispone inoltre di un piano antincendio a norma.</p>""",
-         dati=[("3 ore", "di autonomia elettrica"), ("3", "zone operative protette")],
+                       "Il carrello dei farmaci.", 224, 204)]),
+    dict(id="continuita", occhiello="Sala macchine", titolo="Se manca la corrente, l'UPS regge due ore",
+         testo="""<p>Nella sala macchine, nelle cantine sotto lo studio, ci sono più compressori e aspiratori:
+         se uno si guasta, lavora l'altro. Il gruppo di continuità UPS entra in funzione da solo in caso di
+         black-out ed eroga 10 kW per due ore, il tempo per concludere qualunque intervento.</p>""",
+         dati=[("2 ore", "di autonomia"), ("10 kW", "di potenza")],
          foto=("ups", "Il gruppo di continuità dello studio", "Il gruppo di continuità.", 301, 318)),
-    dict(id="accessibilita", occhiello="Accesso", titolo="Dalla strada alla poltrona <span class='accent-i'>è tutto in piano</span>",
-         testo="""<p>Circa 300 mq al piano terra con accesso diretto dalla strada. L'intera struttura è stata
-         progettata e realizzata ai fini del superamento e dell'eliminazione delle barriere architettoniche,
-         nel rispetto del <b>D.M. 236/89</b>.</p>
-         <p>Il servizio igienico è progettato per l'uso in autonomia da parte di una persona in carrozzina,
-         con <b>sistema di allarme</b> e <b>mappa tattile in Braille</b>, e ha anche il fasciatoio. In sala
-         d'attesa ci sono un'area gioco per i bambini, spazio di manovra e una <b>carrozzina a
-         disposizione</b>. Per chi resta a casa è attivo il <b>servizio a domicilio</b>, con riunito
-         portatile, anche presso case di cura.</p>""",
-         dati=[("300 mq", "al piano terra"), ("236/89", "norma sulle barriere"), ("A domicilio", "su richiesta")],
+    dict(id="accessibilita", occhiello="Accesso", titolo="Dalla strada alla poltrona è tutto in piano",
+         testo="""<p>Lo studio è stato progettato secondo il D.M. 236/89 sulle barriere architettoniche:
+         si entra in carrozzina direttamente dalla strada e i passaggi interni sono larghi abbastanza
+         per muoversi. Il bagno è attrezzato per l'uso in autonomia da parte di una persona con
+         disabilità e ha il fasciatoio.</p>
+         <p>La sala d'attesa ha dodici poltroncine, un angolo per i bambini, il wi-fi (la password si
+         chiede in segreteria), l'aria condizionata e una carrozzina a disposizione.</p>""",
+         dati=[("D.M. 236/89", "barriere architettoniche"), ("12", "posti in sala d'attesa")],
          foto_doppia=[("sala-attesa", "La sala d'attesa con i diplomi alle pareti e la carrozzina a disposizione",
-                       "La sala d'attesa, con la carrozzina.", 332, 394),
+                       "La sala d'attesa.", 332, 394),
                       ("bagno", "Il bagno attrezzato con maniglioni e lavabo accessibile",
                        "Il bagno attrezzato.", 455, 607)]),
-    dict(id="parcheggio", occhiello="Parcheggio", titolo="Parcheggi nel cortile, <span class='accent-i'>gratis</span>",
-         testo="""<p>Nel cortile interno attiguo allo studio sono disponibili <b>tre posti auto riservati ai pazienti,
-         gratuiti e prenotabili</b> chiamando la segreteria quando fissi l'appuntamento.</p>
-         <p>In alternativa c'è il parcheggio di Piazza della Vittoria. La stazione Brignole è a 670 metri,
-         e sedici linee di autobus fermano in Via XX Settembre o in Via Macaggi.</p>""",
-         dati=[("3", "posti auto gratuiti"), ("670 m", "da Brignole a piedi"), ("16", "linee di autobus")],
-         foto=("cortile", "Il cortile interno con il posto auto e l'ingresso dello studio",
-               "Il cortile interno di Via Maragliano 5: tre posti riservati ai pazienti.",
-               720, 479)),
+    dict(id="domicilio", occhiello="A domicilio", titolo="Visite a casa e nelle case di cura",
+         testo="""<p>Per chi non può muoversi, i dentisti dello studio vengono a casa o in una casa di cura,
+         con il permesso della sua direzione sanitaria. Il riunito portatile ha un doppio aspiratore
+         chirurgico, due trapani, la lampada per indurire le otturazioni e l'ablatore per la pulizia.
+         Con il dentista viene anche un odontotecnico, per riparare o realizzare le protesi.</p>
+         <p>Alle prestazioni si aggiungono 150 € per lo spostamento.</p>""",
+         dati=[("150 €", "per lo spostamento")],
+         foto=("unita-portatile", "Il riunito portatile nella sua valigia, aperto",
+               "Il riunito portatile.", 385, 575)),
+    dict(id="parcheggio", occhiello="Parcheggio", titolo="Tre posti auto gratuiti, su prenotazione",
+         testo="""<p>Accanto allo studio ci sono tre posti auto gratuiti per i pazienti. Si prenotano in
+         segreteria, di persona o al telefono, e la precedenza va a chi ha una disabilità o bambini piccoli.</p>
+         <p>Nelle vicinanze ci sono parcheggi a pagamento in Via Maragliano, in Via Malta e in Piazza della
+         Vittoria. La stazione Brignole è a 670 metri a piedi.</p>""",
+         dati=[("3", "posti auto gratuiti"), ("670 m", "dalla stazione Brignole")],
+         foto=("cortile", "Il cortile con il posto auto accanto allo studio",
+               "I posti auto accanto allo studio.", 720, 479)),
 ]
 
 
@@ -422,20 +438,24 @@ def studio():
 </section>'''
 
     out = head(d, "Lo studio: tecnologia, sterilizzazione e sicurezza | Piccardo",
-               "300 mq in Genova centro: TAC Cone Beam 3D, laboratorio odontotecnico interno, sterilizzazione ISO 9001, defibrillatore, UPS 3 ore, accesso in piano, 3 posti auto.",
+               "Via Maragliano 5, Genova: TAC Cone Beam 3D, laboratorio odontotecnico interno, sterilizzazione ISO 9001, defibrillatore, UPS, accesso in piano, 3 posti auto.",
                "studio.html")
     out += header(d, "studio")
     out += f'''<main id="main">
-<section class="pagehero pagehero--cura">
-  <span class="pagehero__mark">{ico("scan")}</span>
-  <div class="wrap" style="max-width:54rem">
+<section class="pagehero pagehero--cura pagehero--tratt">
+  <div class="wrap hero__grid">
+    <div>
     {breadcrumb(d, [("Lo studio", None)])}
     <span class="eyebrow" data-reveal>Lo studio</span>
-    <h1 class="mt-4" data-reveal style="--d:60ms">La sala raggi, il laboratorio e i sette clinici stanno dietro la stessa porta</h1>
-    <p class="lead mt-6" data-reveal style="--d:120ms">Circa 300 metri quadri al piano terra, in
-    Via Maragliano 5. Dentro ci sono la TAC Cone Beam tridimensionale, il laboratorio odontotecnico
-    iscritto al Ministero della Salute, la sala di sterilizzazione separata e tre zone operative
-    con un gruppo di continuità dedicato.</p>
+    <h1 class="mt-4" data-reveal style="--d:60ms">Lo studio di Via Maragliano 5</h1>
+    <p class="lead mt-6" data-reveal style="--d:120ms">Al piano terra, con l'ingresso sulla strada:
+    tre zone operative, la sala raggi con la TAC Cone Beam, il laboratorio odontotecnico e la sala
+    di sterilizzazione.</p>
+    </div>
+    <figure class="herofoto herofoto--wide" data-reveal="scale">
+      <img src="assets/img/studio/ingresso.webp" width="409" height="310" alt="L'ingresso dello studio su Via Maragliano, con la scritta Dentista Implantologia sulla vetrina">
+      <figcaption>L'ingresso su Via Maragliano.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -448,9 +468,7 @@ def studio():
           <span class="eyebrow">Tour virtuale</span>
           <h2 class="mt-4">Le stanze sono su Google Street View</h2>
           <p class="lead mt-6" style="max-width:40rem">Sala d'attesa, reception, zone operative,
-          sala raggi, sterilizzazione e laboratorio sono tutti su Google Street View. In sala d'attesa
-          sono appesi i diplomi di laurea, i master e le specializzazioni di tutta l'équipe, e c'è
-          il wi-fi con password.</p>
+          sala raggi, sterilizzazione e laboratorio si possono visitare a 360° su Google Street View.</p>
           <div class="mt-8" data-reveal>
             <button type="button" class="embed-facade" data-embed="https://www.google.com/maps/embed?pb=!4v1523268454645!6m8!1m7!1sCAoSLEFGMVFpcFBqTUlxaDktbERtaUItU0lQUGx6SktwZHRzV2haN2ZSb2FKVjdk!2m2!1d44.40396939!2d8.9403753!3f218.3372179200444!4f-3.67608424969697!5f0.7820865974627469" data-embed-title="Tour virtuale dello studio su Google Street View">
               <img src="{rel(d)}assets/img/studio/sala-attesa.webp" alt="" loading="lazy">
@@ -473,8 +491,9 @@ def studio():
 # ══════════════════════════════════════════════════════════════════ TEAM
 def team():
     d = 0
-    clinici = [m for m in TEAM if m["cv"] or m["sintesi"]]
-    staff = [m for m in TEAM if not (m["cv"] or m["sintesi"])]
+    NON_CLINICI = {"carlotta-fabiano", "erika-carbone", "virginia"}
+    clinici = [m for m in TEAM if m["slug"] not in NON_CLINICI]
+    staff = [m for m in TEAM if m["slug"] in NON_CLINICI]
     g1 = "".join(scheda_membro(m, d) for m in clinici)
     g2 = "".join(scheda_membro(m, d) for m in staff)
 
@@ -495,11 +514,10 @@ def team():
   <div class="wrap" style="max-width:54rem">
     {breadcrumb(d, [("Il team", None)])}
     <span class="eyebrow" data-reveal>L'équipe</span>
-    <h1 class="mt-4" data-reveal style="--d:60ms">Chi ti curerà?</h1>
-    <p class="lead mt-6" data-reveal style="--d:120ms">La Dott.ssa Gibelli fa solo ortodonzia dal
-    2003. Il Dott. De Giovanni opera e pubblica: quattro lavori indicizzati su PubMed. La Dott.ssa
-    Tuo si occupa dei bambini ed è referente per la Liguria della Società Italiana di Odontoiatria
-    Infantile.</p>
+    <h1 class="mt-4" data-reveal style="--d:60ms">L'équipe dello studio</h1>
+    <p class="lead mt-6" data-reveal style="--d:120ms">Cinque odontoiatri e due igienisti dentali,
+    ciascuno con la sua disciplina. Apri una scheda per leggere il curriculum: lauree, master e
+    specializzazioni, con l'ateneo e l'anno.</p>
   </div>
 </section>
 
@@ -519,13 +537,13 @@ def team():
       <p class="lead mt-6">Le pubblicazioni del Dott. De Giovanni sono indicizzate su PubMed:
       l'identificativo accanto a ciascuna è il PMID e porta al testo originale.</p>
       <ul class="ticks mt-8">
-        <li>{ico('check')}<span>Master II livello in <b style="color:#FFFDF9">Implantoprotesi</b>. Università di Genova, 110/110</span></li>
-        <li>{ico('check')}<span>Master II livello in <b style="color:#FFFDF9">Sedazione ed emergenze</b>. Università di Padova</span></li>
-        <li>{ico('check')}<span>Master II livello in <b style="color:#FFFDF9">Chirurgia orale e d'urgenza</b>. Università di Pisa</span></li>
-        <li>{ico('check')}<span>Master II livello in <b style="color:#FFFDF9">Implantologia digitale</b>. Università di Padova</span></li>
-        <li>{ico('check')}<span>Master II livello in <b style="color:#FFFDF9">Direzione e Management delle Aziende Sanitarie</b>. LUM Jean Monnet</span></li>
-        <li>{ico('check')}<span>Specializzazione in <b style="color:#FFFDF9">Ortognatodonzia</b>. Università di Milano, 70/70</span></li>
-        <li>{ico('check')}<span><b style="color:#FFFDF9">Quattro pubblicazioni</b> indicizzate del Dott. De Giovanni (J Clin Med, J Pers Med, Materials, J Prosthodont Res)</span></li>
+        <li>{ico('check')}<span>Master II livello in Implantoprotesi. Università di Genova, 110/110</span></li>
+        <li>{ico('check')}<span>Master II livello in Sedazione ed emergenze. Università di Padova</span></li>
+        <li>{ico('check')}<span>Master II livello in Chirurgia orale e d'urgenza. Università di Pisa</span></li>
+        <li>{ico('check')}<span>Master II livello in Implantologia digitale. Università di Padova</span></li>
+        <li>{ico('check')}<span>Master II livello in Direzione e Management delle Aziende Sanitarie. LUM Jean Monnet</span></li>
+        <li>{ico('check')}<span>Specializzazione in Ortognatodonzia. Università di Milano, 70/70</span></li>
+        <li>{ico('check')}<span>Quattro pubblicazioni indicizzate del Dott. De Giovanni (J Clin Med, J Pers Med, Materials, J Prosthodont Res)</span></li>
       </ul>
     </div>
     <div data-reveal="right">
@@ -587,42 +605,62 @@ def prezzi():
     out += header(d, "prezzi")
     out += f'''<main id="main">
 <section class="pagehero pagehero--valore">
-  <span class="pagehero__mark">{ico("euro")}</span>
-  <div class="wrap" style="max-width:54rem">
+  <div class="wrap hero__grid">
+    <div>
     {breadcrumb(d, [("Prezzi", None)])}
     <span class="eyebrow" data-reveal>Prezzi</span>
     <h1 class="mt-4" data-reveal style="--d:60ms">Il tariffario completo, voce per voce</h1>
-    <p class="lead mt-6" data-reveal style="--d:120ms">Trentasei prestazioni con il loro costo,
-    dalla prima visita alla riabilitazione su impianti. Dopo la visita il piano di cura arriva
-    scritto, con le voci una per una e il totale.</p>
+    <p class="lead mt-6" data-reveal style="--d:120ms">Trentasei prestazioni con il loro prezzo,
+    dalla prima visita agli impianti. L'importo di ogni cura è quello del preventivo scritto che
+    ricevi dopo la prima visita.</p>
     <div class="hero__cta" data-reveal style="--d:180ms">
-      <a class="btn btn--lg" href="#preventivo">Preventivo online gratuito</a>
+      <a class="btn btn--lg" href="#tariffario-sez">Vai al tariffario</a>
       <a class="btn btn--lg btn--ghost" href="{S['booking']}" target="_blank" rel="noopener">Prenota la prima visita</a>
     </div>
+    </div>
+    <div class="dg-box" data-reveal="scale">{diagramma('preventivo')}</div>
   </div>
 </section>
 
-<section class="section-sm">
+<section class="section" style="padding-top:clamp(1.5rem,3vw,2.5rem)" id="tariffario-sez">
   <div class="wrap">
-    <div class="dg-box" data-reveal>{diagramma('preventivo')}</div>
-    <div class="grid g3 mt-12" data-stagger="80">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Tariffario</span>
+      <h2 class="mt-4">Ogni prestazione, con il suo prezzo</h2>
+    </div>
+    <div class="tariff-toolbar" data-reveal>
+      <div class="tariff-search">{ico('cerca')}
+        <input type="search" id="tariff-q" placeholder="Cerca una prestazione…" aria-label="Cerca nel tariffario">
+      </div>
+    </div>
+    <div class="tariff-toolbar" data-reveal style="margin-bottom:1.5rem">{chips}</div>
+    <div class="tariff-table" id="tariffario" data-reveal>{tabella}</div>
+    <p id="tariff-empty" class="center muted mt-8" hidden>Questa voce non è in elenco.
+    Per le voci non elencate rivolgiti alla segreteria: <a href="tel:{S['tel']}" style="color:var(--brand-700);font-weight:650">{S['tel_display']}</a>.</p>
+    <p class="xs muted mt-6">Prezzi in euro, IVA esente ai sensi dell'art. 10 DPR 633/72. Per le
+    prestazioni non elencate rivolgersi alla segreteria. I prezzi possono variare in funzione della
+    complessità del caso: l'importo definitivo è quello del preventivo scritto consegnato dopo la
+    prima visita. Si paga in contanti, con bancomat, carta di credito, assegno, con il finanziamento
+    o con la propria convenzione.</p>
+  </div>
+</section>
+
+<section class="section-sm bg-paper2">
+  <div class="wrap">
+    <div class="grid g3" data-stagger="80">
       <article class="card" data-reveal><div class="icon-box">{ico('documento')}</div>
-        <h3 class="mt-6">Un preventivo scritto, voce per voce</h3>
-        <p class="mt-2">Al termine della prima visita ti consegniamo un piano di cura su carta, con
-        ogni lavorazione elencata singolarmente, il tempo previsto, le alternative possibili e il
-        totale. Ogni voce ha la sua cifra accanto: se una dipende da un
-        esame che ancora manca, te lo scriviamo e ti diciamo quando la sapremo.</p></article>
+        <h3 class="mt-6">Il preventivo è scritto</h3>
+        <p class="mt-2">Dopo la prima visita ricevi il piano di cura con le lavorazioni elencate
+        una per una, ciascuna con il suo prezzo.</p></article>
       <article class="card" data-reveal><div class="icon-box icon-box--accent">{ico('euro')}</div>
-        <h3 class="mt-6">Fino a 5.000 euro puoi rateizzare a tasso zero</h3>
-        <p class="mt-2">Il finanziamento arriva a trentasei rate senza interessi. Sopra i cinquemila
-        euro passa a tasso agevolato, con condizioni che dipendono dall'istituto convenzionato. La
-        pratica si apre in segreteria e la risposta arriva in genere in giornata. In alternativa
-        c'è <b>Pagodil</b>, che dilaziona la spesa in dodici rate direttamente dal bancomat.</p></article>
+        <h3 class="mt-6">Tasso zero fino a 5.000 €</h3>
+        <p class="mt-2">Fino a 5.000 € il finanziamento è a tasso zero, da 12 a 36 rate. Oltre
+        questa cifra il tasso è agevolato. Alla reception c'è anche Pagodil, che divide la spesa in
+        12 rate con il bancomat.</p></article>
       <article class="card" data-reveal><div class="icon-box">{ico('scudo')}</div>
-        <h3 class="mt-6">Il 19 per cento torna con la dichiarazione</h3>
-        <p class="mt-2">Le spese odontoiatriche rientrano fra gli oneri detraibili, quindi una parte
-        di quanto spendi la recuperi l'anno successivo. La ricevuta fiscale riporta l'importo
-        pagato ed è il documento che serve per la detrazione.</p></article>
+        <h3 class="mt-6">Detrazione del 19%</h3>
+        <p class="mt-2">Le spese odontoiatriche sono spese sanitarie detraibili nella dichiarazione
+        dei redditi. La segreteria ti aiuta con le ricevute e con il recupero delle spese mediche.</p></article>
     </div>
   </div>
 </section>
@@ -633,13 +671,13 @@ def prezzi():
       <div class="calc__grid">
         <div>
           <span class="eyebrow is-bare" style="color:var(--brand-200)">Calcola la rata</span>
-          <h2 class="mt-4" style="color:#FFFDF9">Quanto pagheresti ogni mese</h2>
+          <h2 class="mt-4" style="color:#FFFDF9">La rata a tasso zero</h2>
           <div class="mt-8">
             <label for="calc-importo">Importo del piano di cura</label>
             <div class="calc__amount" id="calc-importo-val">3.500 €</div>
-            <input type="range" id="calc-importo" min="500" max="12000" step="100" value="3500"
+            <input type="range" id="calc-importo" min="500" max="5000" step="100" value="3500"
                    aria-label="Importo del piano di cura in euro">
-            <div class="between xs" style="color:var(--su-scuro-3)"><span>500 €</span><span>12.000 €</span></div>
+            <div class="between xs" style="color:var(--su-scuro-3)"><span>500 €</span><span>5.000 €</span></div>
           </div>
           <div class="mt-8">
             <label>Durata</label>
@@ -651,38 +689,16 @@ def prezzi():
         <div class="calc__out">
           <div class="xs" style="color:var(--su-scuro-2);letter-spacing:.1em;text-transform:uppercase;font-weight:700">Rata mensile</div>
           <div class="calc__rate mt-4"><span id="calc-rata">97</span> €</div>
-          <p class="xs mt-6" id="calc-nota" style="color:var(--su-scuro-2)">Tasso 0. TAN 0%, importo fino a 5.000 €</p>
+          <p class="xs mt-6" id="calc-nota" style="color:var(--su-scuro-2)">Tasso zero, senza acconto</p>
         </div>
       </div>
       <p class="xs mt-8" style="color:var(--su-scuro-3);border-top:1px solid rgba(255,255,255,.1);padding-top:1rem">
-        Simulazione indicativa a scopo informativo, non costituisce offerta contrattuale ai sensi del
-        D.lgs. 385/1993. Il tasso 0 si applica a importi fino a 5.000 €; oltre tale soglia il calcolo qui
-        mostrato è una stima prudenziale su TAN 4,9%. Condizioni, TAEG e fattibilità sono determinati
-        dall'istituto finanziario convenzionato. Chiedi il piano esatto in segreteria.
+        Esempio calcolato come nel sito dello studio: 5.000 € senza acconto diventano 12 rate da
+        416,66 € o 36 rate da 138,88 €. Non è un'offerta contrattuale ai sensi del D.lgs. 385/1993:
+        condizioni e fattibilità le stabilisce l'istituto finanziario convenzionato. Sopra i 5.000 € il
+        tasso è agevolato e il piano si chiede in segreteria.
       </p>
     </div>
-  </div>
-</section>
-
-<section class="section" style="padding-top:0" id="tariffario-sez">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <span class="eyebrow">Tariffario</span>
-      <h2 class="mt-4">Ogni prestazione, con il suo prezzo</h2>
-      <p class="lead">Per le prestazioni non in elenco, chiedi in segreteria.</p>
-    </div>
-    <div class="tariff-toolbar" data-reveal>
-      <div class="tariff-search">{ico('cerca')}
-        <input type="search" id="tariff-q" placeholder="Cerca una prestazione…" aria-label="Cerca nel tariffario">
-      </div>
-    </div>
-    <div class="tariff-toolbar" data-reveal style="margin-bottom:1.5rem">{chips}</div>
-    <div class="tariff-table" id="tariffario" data-reveal>{tabella}</div>
-    <p id="tariff-empty" class="center muted mt-8" hidden>Questa voce non è in elenco.
-    Per le voci non elencate rivolgiti alla segreteria: <a href="tel:{S['tel']}" style="color:var(--brand-700);font-weight:650">{S['tel_display']}</a>.</p>
-    <p class="xs muted mt-6">Si paga in contanti, bancomat, carta di credito, assegno, con il finanziamento o con la propria convenzione. Prezzi in euro, IVA esente ai sensi dell'art. 10 DPR 633/72. Per le prestazioni non
-    elencate rivolgersi alla segreteria. I prezzi possono variare in funzione della complessità del caso:
-    l'importo definitivo è quello indicato nel preventivo scritto consegnato dopo la prima visita.</p>
   </div>
 </section>
 
@@ -691,8 +707,8 @@ def prezzi():
     <div class="section-head is-center" data-reveal>
       <span class="eyebrow is-bare">Convenzioni</span>
       <h2 class="mt-4">I fondi e le casse sanitarie convenzionate</h2>
-      <p class="lead">Portane gli estremi quando prenoti: apriamo noi la pratica e prepariamo i documenti,
-      e in molti casi la quota coperta viene già scalata dal preventivo.</p>
+      <p class="lead">Se hai una di queste convenzioni, dillo quando prenoti: la segreteria segue
+      la pratica.</p>
     </div>
     <div class="row gap-2 center-x" style="justify-content:center;max-width:56rem;margin-inline:auto" data-reveal>{conv}</div>
   </div>
@@ -725,7 +741,7 @@ def recensioni():
     e la data.</p>
   </div>
 </section>'''
-    out += blocco_recensioni(d, limite=99, titolo="La parola ai pazienti", occhiello="Google · Facebook")
+    out += blocco_recensioni(d, limite=99, titolo="Una selezione dalla scheda Google", occhiello="Recensioni")
     schede_temi = barre_temi(TEMI_RECENSIONI)
     out += f'''
 <section class="section">
@@ -748,25 +764,24 @@ def recensioni():
 def contatti():
     d = 0
     out = head(d, "Contatti. Via Maragliano 5, Genova | Studio Piccardo",
-               "Studio dentistico in Via Maragliano 5, Genova centro. Telefono 010 5959492, WhatsApp, prenotazione online. Aperti lunedì-sabato 8:00-20:30. Tre posti auto gratuiti.",
+               "Studio dentistico in Via Maragliano 5, Genova. Telefono 010 5959492, WhatsApp 347 426 8916, prenotazione online. Lunedì-sabato 8:00-20:30, su appuntamento.",
                "contatti.html")
     out += header(d, "contatti")
     out += f'''<main id="main">
-<section class="pagehero pagehero--cura">
-  <span class="pagehero__mark">{ico("pin")}</span>
-  <div class="wrap" style="max-width:54rem">
+<section class="pagehero pagehero--cura pagehero--tratt">
+  <div class="wrap hero__grid">
+    <div>
     {breadcrumb(d, [("Contatti", None)])}
     <span class="eyebrow" data-reveal>Contatti</span>
-    <h1 class="mt-4" data-reveal style="--d:60ms">Ci trovi dal lunedì al sabato, <span class="accent-i">fino alle 20:30</span></h1>
-    <p class="lead mt-6" data-reveal style="--d:120ms">Al telefono trovi Carlotta. Su WhatsApp
-    puoi scrivere anche di sera e ti richiamiamo alla prima apertura. Il calendario online
-    resta aperto a qualunque ora.</p>
-  </div>
-</section>
-
-<section class="section-sm">
-  <div class="wrap" style="max-width:52rem">
-    <div class="dg-box" data-reveal>{diagramma('orari')}</div>
+    <h1 class="mt-4" data-reveal style="--d:60ms">Contatti e orari</h1>
+    <p class="lead mt-6" data-reveal style="--d:120ms">Lo studio riceve su appuntamento dal lunedì
+    al sabato, dalle 8:00 alle 20:30. Per prenotare puoi telefonare, scrivere su WhatsApp o
+    scegliere un orario dal calendario online.</p>
+    </div>
+    <figure class="herofoto herofoto--wide" data-reveal="scale">
+      <img src="assets/img/studio/reception.webp" width="454" height="569" alt="Il banco della reception dello studio">
+      <figcaption>La reception.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -775,26 +790,36 @@ def contatti():
     <div class="contact-cards" data-stagger="80">
       <a class="ccard" href="tel:{S['tel']}" data-reveal>
         <div class="icon-box">{ico('telefono')}</div>
-        <div class="ccard__val mt-4">{S['tel_display']}<small>Dal lunedì al sabato, 8:00-20:30. Risponde la segreteria dello studio.</small></div>
-        <span class="link-arrow mt-4">Chiama adesso {ico('freccia')}</span>
+        <div class="ccard__val mt-4">{S['tel_display']}<small>Risponde la segreteria, dal lunedì al sabato.</small></div>
+        <span class="link-arrow mt-4">Chiama {ico('freccia')}</span>
       </a>
       <a class="ccard" href="{wa_link()}" target="_blank" rel="noopener" data-reveal>
         <div class="icon-box">{ico('whatsapp')}</div>
-        <div class="ccard__val mt-4">{S['whatsapp_display']}<small>Scrivici quando vuoi, anche di sera. Ti rispondiamo alla prima apertura utile.</small></div>
+        <div class="ccard__val mt-4">{S['whatsapp_display']}<small>Per scrivere un messaggio su WhatsApp.</small></div>
         <span class="link-arrow mt-4">Apri WhatsApp {ico('freccia')}</span>
       </a>
       <a class="ccard" href="{S['booking']}" target="_blank" rel="noopener" data-reveal>
         <div class="icon-box icon-box--accent">{ico('calendario')}</div>
-        <div class="ccard__val mt-4">Prenota online<small>Scegli tu il giorno e l'orario, ventiquattro ore su ventiquattro.</small></div>
+        <div class="ccard__val mt-4">Prenota online<small>Il calendario dello studio su MioDottore.</small></div>
         <span class="link-arrow mt-4">Vai al calendario {ico('freccia')}</span>
       </a>
     </div>
-    <div class="ribbon mt-8" data-reveal>{ico('pronto')}<span>
-      <b>Hai male adesso?</b> Chiama subito il <a href="tel:{S['tel']}" style="color:inherit;text-decoration:underline">{S['tel_display']}</a>:
-      chiamare presto nella giornata aiuta a trovare spazio. <a href="trattamenti/urgenze.html" style="color:inherit;text-decoration:underline">Cosa fare nell'attesa</a>.
+    <p class="mt-6 small muted" data-reveal>Email: <a href="mailto:{S['email']}" style="color:var(--brand-700);font-weight:650">{S['email']}</a></p>
+    <div class="ribbon mt-6" data-reveal>{ico('pronto')}<span>
+      <b>Hai male adesso?</b> Per i pazienti dello studio il dentista è reperibile anche in urgenza:
+      chiama il <a href="tel:{S['tel']}" style="color:inherit;text-decoration:underline">{S['tel_display']}</a>.
+      <a href="trattamenti/urgenze.html" style="color:inherit;text-decoration:underline">Che cosa fare nell'attesa</a>.
     </span></div>
   </div>
-</section>'''
+</section>
+
+<section class="section-sm">
+  <div class="wrap" style="max-width:52rem">
+    <h2 class="mb-6" data-reveal>Orari</h2>
+    <div class="dg-box" data-reveal>{diagramma('orari')}</div>
+  </div>
+</section>
+'''
     out += mappa(d)
     out += f'''
 <section class="section">
@@ -822,12 +847,13 @@ def note_legali():
 <section class="section" style="padding-top:0">
   <div class="wrap prose" style="max-width:44rem">
     <h3 id="titolare">Titolare</h3>
-    <p>{S['ragione_sociale']}, {S['via']}, {S['cap']} {S['citta']} (IT).<br>
-    Telefono {S['tel_display']}.<br>
-    {S['autorizzazione']}.<br>
-    Direttore Sanitario: {S['dir_san']}.</p>
-    <p class="da-completare">{ico('info')}<span><b>Da completare:</b> partita IVA, numero REA,
-    indirizzo PEC e indirizzo email. Vanno inseriti prima della pubblicazione.</span></p>
+    <p>{S['ragione_sociale']}<br>
+    Sede legale {S['sede_legale']}<br>
+    Partita IVA e Registro Imprese {S['piva']} · REA {S['rea']} · Capitale sociale {S['capitale']}<br>
+    Telefono {S['tel_display']} · Email <a href="mailto:{S['email']}">{S['email']}</a><br>
+    {S['autorizzazione']}<br>
+    Direttore Sanitario: {S['dir_san']}, iscritto all'albo {S['albo_ds']}</p>
+    <p>I contenuti del sito sono conformi alle linee guida dell'Ordine dei Medici.</p>
 
     <h3 id="privacy">Informativa privacy</h3>
     <p>I dati personali conferiti tramite i moduli presenti su questo sito sono trattati dal Titolare
@@ -847,13 +873,11 @@ def note_legali():
     al Garante per la protezione dei dati personali.</p>
 
     <h3 id="cookie">Cookie</h3>
-    <p>Questo sito non utilizza cookie di profilazione propri.</p>
-    <p class="da-completare">{ico('info')}<span><b>Da completare:</b> l'elenco dei cookie tecnici e
-    degli strumenti di misurazione effettivamente attivi, insieme al banner di consenso conforme alle
-    Linee guida del Garante del 10 giugno 2021. Il vecchio sito usava un pixel Meta senza raccolta
-    del consenso.</span></p>
-    <p>Le mappe e i tour virtuali incorporati sono forniti da Google Maps: la loro visualizzazione
-    comporta un collegamento ai server di Google. Si consiglia di caricarli previo consenso.</p>
+    <p>Questo sito non installa cookie di profilazione e non usa strumenti di misurazione delle visite.
+    Caratteri e immagini, compresa la mappa, sono ospitati sul sito stesso.</p>
+    <p>I video di YouTube e il tour di Google Street View si caricano solo quando premi il pulsante
+    che li avvia. Da quel momento il tuo browser si collega ai server di Google, che può installare
+    i propri cookie secondo la sua informativa. I video usano il dominio youtube-nocookie.com.</p>
 
     <h3 id="rc">Polizza RC professionale e contenziosi</h3>
     <p>Ai sensi dell'art. 10, comma 4, della <b>Legge 24/2017</b> (Legge Gelli-Bianco), la struttura sanitaria
@@ -878,16 +902,23 @@ def note_legali():
     sui risarcimenti erogati nell'ultimo quinquennio. <b>Negli ultimi cinque anni l'Ambulatorio
     Dentistico Dr. Piccardo U. S.r.l. non ha avuto contenziosi con i pazienti e non ha erogato
     risarcimenti</b>, né diretti né tramite la compagnia assicurativa.</p>
-    <p class="da-completare">{ico('info')}<span><b>Da verificare alla pubblicazione:</b> i dati della
-    polizza sono ripresi dal sito attuale e vanno confermati alla data di messa online, perché la
-    scadenza è annuale.</span></p>
 
     <h3 id="informazione">Natura delle informazioni pubblicate</h3>
     <p>I contenuti di questo sito hanno finalità di informazione sanitaria ai sensi dell'art. 9 della
     Legge 24/2017 e delle linee guida della FNOMCeO. Non costituiscono in alcun caso diagnosi,
-    prescrizione o sostituto della visita medica. Le immagini di casi clinici si riferiscono a pazienti
-    realmente trattati presso la struttura, pubblicate previo consenso informato scritto; i risultati
-    variano da paziente a paziente e non sono garantiti.</p>
+    prescrizione o sostituto della visita medica. Le immagini dei casi clinici si riferiscono a pazienti
+    trattati presso la struttura; i risultati variano da paziente a paziente e non sono garantiti.</p>
+
+    <h3 id="fesr">Cofinanziamento europeo</h3>
+    <figure class="mt-4"><img src="assets/img/brand/fesr.webp" width="720" height="329" loading="lazy"
+      alt="Loghi di Coesione Italia 21-27 Liguria, Unione europea, Repubblica Italiana, Regione Liguria e FESR"
+      style="max-width:26rem;height:auto;background:#fff;border-radius:12px;padding:.75rem"></figure>
+    <p>Progetto «Ambulatorio Dentistico Dr. Piccardo: investimenti per digitalizzare e informatizzare
+    l'impresa», cofinanziato dall'Unione europea con il Fondo europeo di sviluppo regionale, PR Liguria
+    FESR 2021-2027, Priorità 1, Obiettivo specifico 1.2, Azione 1.2.3 (sostenere l'introduzione di
+    pratiche e tecnologie digitali nelle imprese). Investimento: acquisto di strumentazione
+    informatica hardware e consulenza informatica specialistica per il digital marketing.
+    Completato a ottobre 2024.</p>
   </div>
 </section>'''
     out += '</main>' + footer(d)
@@ -898,7 +929,7 @@ def note_legali():
 def pagina404():
     d = 0
     out = head(d, "Pagina non trovata | Studio Piccardo",
-               "Quello che cercavi si è spostato altrove. Riparti dalla home, dall'elenco dei trattamenti, oppure chiamaci allo 010 5959492.",
+               "La pagina richiesta non esiste. Dalla home e dall'elenco dei trattamenti si arriva a tutte le pagine del sito.",
                "404.html")
     out += header(d)
     out += f'''<main id="main">
@@ -925,9 +956,9 @@ def pagina404():
       <path class="dg-draw" d="M162 46q6 -8 2 -14" fill="none" stroke="#2A7CBF" stroke-width="1.4"
             stroke-dasharray="20" stroke-dashoffset="20"/>
     </svg>
-    <h1 class="mt-6">Questa pagina si è spostata</h1>
-    <p class="lead mt-6">L'indirizzo non corrisponde più a nulla. Da qui si riparte dalla home
-    o dall'elenco dei trattamenti; in segreteria sanno dire dov'è finita la pagina che cercavi.</p>
+    <h1 class="mt-6">Pagina non trovata</h1>
+    <p class="lead mt-6">L'indirizzo non corrisponde a nessuna pagina del sito. Dalla home e
+    dall'elenco dei trattamenti si arriva a tutte le altre.</p>
     <div class="hero__cta" style="justify-content:center">
       <a class="btn btn--lg" href="index.html">Torna alla home</a>
       <a class="btn btn--lg btn--ghost" href="trattamenti.html">Tutti i trattamenti</a>

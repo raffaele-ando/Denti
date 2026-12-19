@@ -58,6 +58,8 @@ SCATTI = [
      "Il gruppo di continuità che alimenta le zone operative"),
     ("bagno", "bagnodisabili", (0, 0, 455, 607),
      "Il bagno attrezzato, con i maniglioni e il lavabo accessibile"),
+    ("sedazione", "sedazionecosciente", (0, 20, 438, 560),
+     "L'apparecchio per la sedazione cosciente inalatoria, con le bombole"),
     ("sala-raggi-ampia", "tac-dentale", (0, 0, 921, 463),
      "La sala raggi con la TAC Cone Beam e l'ortopantomografo"),
 ]

@@ -32,15 +32,15 @@ CASI = {
     # La didascalia porta le informazioni che la fotografia non contiene:
     # cosa è stato fatto, in quanto tempo, quante sedute, quanto è costato.
     "riabilitazione": dict(
-        titolo="Corone in zirconia sugli incisivi superiori",
-        nota="Sei sedute in quattro mesi, e i denti sotto le corone sono i suoi.",
+        titolo="Protesi fissa sui denti anteriori superiori",
+        nota="Paziente dello studio, fotografato prima e dopo il trattamento.",
         prima="caso-riabilitazione-prima", dopo="caso-riabilitazione-dopo",
         alt_prima="Incisivi superiori scheggiati e di colore disomogeneo",
         alt_dopo="Gli stessi incisivi con le corone in zirconia, allineati e di colore uniforme",
     ),
     "ortodonzia": dict(
-        titolo="Affollamento e morso aperto, corretti con l'ortodonzia",
-        nota="Diciotto mesi di trattamento, controlli ogni sei settimane, e tutti i denti al loro posto.",
+        titolo="Allineamento dei denti con l'ortodonzia",
+        nota="Paziente dello studio, fotografato prima e dopo il trattamento.",
         prima="caso-ortodonzia-prima", dopo="caso-ortodonzia-dopo",
         alt_prima="Denti anteriori affollati e sovrapposti, con i margini che non combaciano",
         alt_dopo="Gli stessi denti allineati sull'arcata, con i margini che combaciano",
@@ -69,10 +69,10 @@ def prima_dopo(depth=0, caso=None, titolo=None):
     """Griglia prima/dopo. Se `caso` è indicato mostra solo quello + slot."""
     if caso:
         corpo = f'<div class="ba-single">{_slider(caso, depth)}</div>'
-        tit = titolo or "Quanto ci è voluto, in questo caso"
+        tit = titolo or "Un caso trattato nello studio"
     else:
         corpo = f'<div class="grid g2">{_slider("riabilitazione", depth)}{_slider("ortodonzia", depth)}</div>'
-        tit = titolo or "Quanto ci è voluto, e quanto è costato"
+        tit = titolo or "Casi trattati nello studio"
 
     return f'''
 <section class="section">
@@ -80,15 +80,12 @@ def prima_dopo(depth=0, caso=None, titolo=None):
     <div class="section-head" data-reveal>
       <span class="eyebrow">Casi clinici</span>
       <h2 class="mt-4">{tit}</h2>
-      <p class="lead">Pazienti dello studio, che hanno firmato per pubblicare le loro
-      fotografie. Stessa luce, stessa distanza e stesso obiettivo nelle due sessioni:
-      fra il prima e il dopo cambiano solo i denti.</p>
+      <p class="lead">Fotografie dello stesso paziente prima e dopo il trattamento.</p>
     </div>
     {corpo}
     <p class="ba-disclaimer">{ico('info')}<span>Casi reali trattati presso l'Ambulatorio Dentistico Dr. Piccardo U. S.r.l.
     I risultati variano da paziente a paziente in funzione del quadro clinico di partenza e non sono garantiti.
-    Immagini pubblicate a scopo di informazione sanitaria ai sensi dell'art. 9 della L. 24/2017,
-    previo consenso informato scritto degli interessati.</span></p>
+    Immagini pubblicate a scopo di informazione sanitaria ai sensi dell'art. 9 della L. 24/2017.</span></p>
   </div>
 </section>'''
 
@@ -122,11 +119,9 @@ def striscia_team(depth=0):
     <div class="between section-head" style="max-width:none;align-items:flex-end" data-reveal>
       <div style="max-width:40rem">
         <span class="eyebrow">L'équipe</span>
-        <h2 class="mt-4">Ciascuno fa una disciplina sola, tutti i giorni</h2>
-        <p class="lead">La Dott.ssa Gibelli si occupa solo di ortodonzia dal 2003. Il Dott. De Giovanni
-        di parodontologia e chirurgia. La Dott.ssa Tuo solo di bambini. E il Dott. Piccardo, prima di
-        laurearsi in odontoiatria, si era diplomato odontotecnico, e il laboratorio dove nascono le
-        corone lo ha voluto per questo.</p>
+        <h2 class="mt-4">Chi lavora nello studio</h2>
+        <p class="lead">Cinque odontoiatri, due igienisti dentali, la segreteria e le assistenti
+        alla poltrona. Nella pagina del team ci sono i curriculum completi.</p>
       </div>
       <a class="btn btn--ghost hide-mobile" href="{r}team.html">Conosci il team {ico('freccia')}</a>
     </div>
@@ -188,7 +183,7 @@ def _rev(r):
     guide = ' · Local Guide' if r.get("guide") else ""
     return f'''<figure class="rev">
   {stelle()}
-  <blockquote class="rev__q mt-4">{r['testo']}</blockquote>
+  <blockquote class="rev__q mt-4">{r['testo'].replace('<b>', '').replace('</b>', '')}</blockquote>
   <figcaption class="rev__foot">
     <span class="rev__av" aria-hidden="true">{iniziali}</span>
     <span><span class="rev__who">{r['nome']}</span><br><span class="rev__when">{r['quando']}{guide} · Google</span></span>
@@ -219,13 +214,15 @@ def blocco_recensioni(depth=0, limite=9, titolo=None, occhiello="Recensioni", te
       <div>
         <p class="small muted mb-4">Contate da Google:</p>
         <div class="rev-themes">{temi}</div>
-        <a class="link-arrow mt-6" href="{S['recensioni_url']}" target="_blank" rel="noopener">Leggi tutte le recensioni su Google {ico('freccia')}</a>
+        <div class="row gap-6 mt-6">
+          <a class="link-arrow" href="{S['recensioni_url']}" target="_blank" rel="noopener">Tutte le recensioni su Google {ico('freccia')}</a>
+          <a class="link-arrow" href="https://www.facebook.com/dentistagenova/reviews" target="_blank" rel="noopener">Le recensioni su Facebook {ico('freccia')}</a>
+        </div>
       </div>
     </div>
 
     <div class="rev-grid">{cards}</div>
-    <p class="xs muted mt-6">Testi pubblici riportati integralmente dalla scheda Google dello studio.
-    L'evidenziazione tipografica è redazionale e non altera il contenuto delle recensioni.</p>
+    <p class="xs muted mt-6">Testi riportati integralmente dalla scheda Google dello studio.</p>
   </div>
 </section>'''
 
@@ -238,8 +235,8 @@ def blocco_convenzioni(depth=0):
   <div class="wrap center mb-6" data-reveal>
     <span class="eyebrow is-bare">Convenzioni attive</span>
     <h3 class="mt-4">Fondi e casse sanitarie convenzionate</h3>
-  <p class="lead mt-4" style="max-width:42rem;margin-inline:auto">Portane gli estremi quando
-  prenoti: apriamo noi la pratica.</p>
+  <p class="lead mt-4" style="max-width:42rem;margin-inline:auto">Se hai una di queste
+  convenzioni, dillo quando prenoti: la segreteria segue la pratica.</p>
   </div>
   <div class="marquee" data-reveal><div class="marquee__track">{pills}{pills}</div></div>
 </section>'''
@@ -334,25 +331,22 @@ def form_preventivo(depth=0, id_form="form-preventivo"):
     return f'''
 <div class="grid g2" style="align-items:start">
   <div data-reveal="left">
-    <span class="eyebrow">Gratuito</span>
-    <h2 class="mt-4">Hai già una <span class="accent-i">panoramica</span>? Possiamo leggerla adesso</h2>
-    <p class="lead mt-6">Il Dott. Piccardo la guarda e ti risponde con una prima lettura della
-    situazione e un ordine di grandezza della spesa. Il servizio è gratuito e dopo resti libero
-    di decidere: serve a farti un'idea prima di venire.</p>
-    <ul class="ticks mt-8">
-      <li>{ico('check')}<span>Ti risponde il Dott. Piccardo, via email o al telefono che ci lasci</span></li>
-      <li>{ico('check')}<span>Il servizio è gratuito, e dopo resti libero di decidere</span></li>
-      <li>{ico('check')}<span>In segreteria puoi chiedere il giustificativo per il lavoro e i buoni regalo per igiene o sbiancamento</span></li>
-      <li>{ico('check')}<span>Quando la panoramica da sola non basta te lo scriviamo, con il motivo</span></li>
-    </ul>
-    <div class="form-note mt-8">{ico('info')}<span>Una valutazione a distanza serve a orientarti
-    sui tempi e sull'ordine di grandezza della spesa. La diagnosi vera richiede la visita clinica,
-    perché una radiografia non mostra lo stato delle gengive, la mobilità dei denti né come
-    mastichi.</span></span></div>
+    <span class="eyebrow">Preventivo online</span>
+    <h2 class="mt-4">Chiedi un preventivo per email</h2>
+    <p class="lead mt-6">Descrivi la tua situazione e, se ce l'hai, allega la radiografia
+    panoramica. Ti risponde il Dott. Piccardo, il prima possibile. Il servizio è gratuito.</p>
+    <ol class="numlist mt-8">
+      <li>Compila il modulo e premi «Prepara l'email».</li>
+      <li>Si apre il tuo programma di posta con il messaggio già scritto, indirizzato a {S['email']}.</li>
+      <li>Allega la panoramica, se ce l'hai, e invia.</li>
+    </ol>
+    <div class="form-note mt-8">{ico('info')}<span>Una valutazione a distanza dà un'indicazione.
+    La diagnosi richiede la visita, perché una radiografia non mostra lo stato delle gengive né
+    come chiudi la bocca.</span></div>
   </div>
 
   <div data-reveal="right">
-    <form class="card" data-validate id="{id_form}" novalidate>
+    <form class="card" data-validate data-mailto="{S['email']}" id="{id_form}" novalidate>
       <div class="grid g2" style="gap:1.1rem">
         <label class="field" style="margin-top:0">
           <span class="field__lbl">Nome e cognome <span class="req">*</span></span>
@@ -380,18 +374,8 @@ def form_preventivo(depth=0, id_form="form-preventivo"):
 
       <label class="field">
         <span class="field__lbl">Raccontaci la situazione</span>
-        <textarea name="messaggio" placeholder="Es. Mi mancano due denti in basso a sinistra da circa un anno. Ho già un preventivo di un altro studio e vorrei confrontarlo."></textarea>
+        <textarea name="messaggio" placeholder="Es. Mi mancano due denti in basso a sinistra da circa un anno."></textarea>
       </label>
-
-      <div class="field">
-        <span class="field__lbl">Radiografia panoramica <span class="muted" style="font-weight:500">(facoltativa)</span></span>
-        <label class="file-drop">
-          {ico('upload')}
-          <strong data-file-label>Trascina qui il file o scegli dal dispositivo</strong>
-          <span>JPG, PNG o PDF · fino a 15 MB</span>
-          <input type="file" name="panoramica" accept="image/*,.pdf" hidden>
-        </label>
-      </div>
 
       <div class="field">
         <label class="check">
@@ -403,15 +387,16 @@ def form_preventivo(depth=0, id_form="form-preventivo"):
         <span class="field__err"></span>
       </div>
 
-      <button class="btn btn--lg btn--block mt-8" type="submit">Invia la richiesta</button>
-      <p class="xs muted mt-4 center">Oppure scrivici su <a href="{wa_link()}" target="_blank" rel="noopener" style="color:var(--brand-700);font-weight:650">WhatsApp</a>, spesso è più veloce.</p>
+      <button class="btn btn--lg btn--block mt-8" type="submit">Prepara l'email</button>
+      <p class="xs muted mt-4 center">Oppure scrivi su <a href="{wa_link()}" target="_blank" rel="noopener" style="color:var(--brand-700);font-weight:650">WhatsApp</a> al {S['whatsapp_display']}.</p>
     </form>
 
     <div class="form-success">
       {ico('check')}
-      <h3>Richiesta inviata</h3>
-      <p class="muted mt-4">Ti rispondiamo all'indirizzo che ci hai lasciato, il prima possibile.
-      Se la questione è urgente chiama il <a href="tel:{S['tel']}" style="color:var(--brand-700);font-weight:650">{S['tel_display']}</a>.</p>
+      <h3>Il messaggio è pronto nel tuo programma di posta</h3>
+      <p class="muted mt-4">Allega la panoramica, se ce l'hai, e premi Invia. Se il programma di
+      posta non si è aperto, scrivi a <a href="mailto:{S['email']}" style="color:var(--brand-700);font-weight:650">{S['email']}</a>
+      o chiama il <a href="tel:{S['tel']}" style="color:var(--brand-700);font-weight:650">{S['tel_display']}</a>.</p>
     </div>
   </div>
 </div>'''

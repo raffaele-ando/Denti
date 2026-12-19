@@ -308,16 +308,10 @@
       const pct = ((imp - range.min) / (range.max - range.min)) * 100;
       range.style.setProperty('--fill', pct + '%');
       outImporto.textContent = euro(imp) + ' €';
-      // Tasso 0 fino a 5.000 €. Oltre: tasso agevolato, stima prudenziale TAN 4,9%.
-      let rata;
-      if (imp <= 5000) {
-        rata = imp / mesi;
-        outNota.textContent = 'Tasso 0 · TAN 0%, importo fino a 5.000 €';
-      } else {
-        const i = 0.049 / 12;
-        rata = (imp * i) / (1 - Math.pow(1 + i, -mesi));
-        outNota.textContent = 'Tasso agevolato · stima indicativa su TAN 4,9%';
-      }
+      // Solo tasso zero: il calcolatore arriva a 5.000 €. Oltre, il tasso è
+      // agevolato e il piano lo calcola l'istituto, non questa pagina.
+      const rata = imp / mesi;
+      outNota.textContent = 'Tasso zero, senza acconto';
       outRata.textContent = euro(Math.round(rata));
     };
 
@@ -373,7 +367,7 @@
     sezioni.forEach(s => io.observe(s));
   }
 
-  /* ---- Form: validazione + invio simulato ----------------------------- */
+  /* ---- Form: validazione + email precompilata ------------------------- */
   $$('form[data-validate]').forEach(form => {
     const mostraErrore = (campo, msg) => {
       const wrap = campo.closest('.field');
@@ -403,14 +397,22 @@
 
       if (!ok) { primo?.focus(); return; }
 
-      const btn = $('button[type="submit"]', form);
-      if (btn) { btn.disabled = true; btn.textContent = 'Invio in corso…'; }
-
-      // Segnaposto: in produzione qui va l'endpoint reale (vedi docs/05).
-      setTimeout(() => {
-        const ok = form.parentElement.querySelector('.form-success');
-        if (ok) { form.hidden = true; ok.classList.add('is-on'); ok.scrollIntoView({ behavior: RIDOTTO ? 'auto' : 'smooth', block: 'center' }); }
-      }, 700);
+      // Il sito è statico: il modulo compone un'email con i dati inseriti e
+      // la apre nel programma di posta. Niente invii simulati.
+      const dati = new FormData(form);
+      const motivi = dati.getAll('motivo').join(', ');
+      const corpo = [
+        `Nome: ${dati.get('nome') || ''}`,
+        `Telefono: ${dati.get('tel') || ''}`,
+        `Email: ${dati.get('email') || ''}`,
+        motivi ? `Di cosa ho bisogno: ${motivi}` : '',
+        '',
+        dati.get('messaggio') || '',
+      ].filter((r, i) => r !== '' || i === 4).join('\n');
+      const oggetto = 'Richiesta di preventivo dal sito';
+      window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
+      const fatto = form.parentElement.querySelector('.form-success');
+      if (fatto) { form.hidden = true; fatto.classList.add('is-on'); fatto.scrollIntoView({ behavior: RIDOTTO ? 'auto' : 'smooth', block: 'center' }); }
     });
   });
 

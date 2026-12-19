@@ -255,6 +255,47 @@ for f in sorted(ROOT.rglob("*.html")):
 for rp, parola in accenti:
     problemi.append((rp, "accento", "F16 accento senza rema", parola, parola))
 
+# F17-F22. Segni di scrittura generata, dalle pagine di Wikipedia «Signs of AI
+# writing» e «Identificare l'uso di IA» (vedi docs/06, sezione relativa). Si
+# controlla tutto il testo visibile, non solo titoli e aperture: paragrafi,
+# voci di elenco, didascalie, domande e risposte. Le recensioni dei pazienti
+# restano fuori, perché sono citazioni.
+SEGNI_IA = [
+    ("F17 parallelismo negativo", re.compile(
+        r"\bnon (è|sono) (solo|soltanto|un[ao']? semplice)\b|\bnon solo\b[^.]{0,120}\bma anche\b"
+        r"|\bnon si tratta (solo|soltanto|semplicemente) di\b"
+        r"|\b(niente|nessun[ao]?) [^,.]{1,30}, (niente|nessun[ao]?) [^,.]{1,30}[:,] (solo|soltanto)\b", re.I)),
+    ("F18 lessico da IA", re.compile(
+        r"\b(fondamental[ei]|cruciale|essenziale|valorizz\w+|sinergi\w+|panorama|vant[ai]|può vantare"
+        r"|si avvale|avvalendosi|si distingue per|funge da|all'avanguardia|a 360 gradi|eccellenza"
+        r"|su misura|percorso di cura|ti accompagn\w+|il tuo sorriso merita|prendersi cura"
+        r"|garant(ire|isce|iamo|ito|ita)|in totale sicurezza|massimo comfort|esperienza del paziente)\b", re.I)),
+    ("F19 coda participiale", re.compile(
+        r", (garantendo|offrendo|assicurando|permettendo|consentendo|sottolineando|evidenziando"
+        r"|confermando|rendendo|contribuendo|favorendo)\b", re.I)),
+    ("F20 frase di assistente", re.compile(
+        r"\b(non esitare|siamo qui per te|è importante (sottolineare|ricordare|notare)"
+        r"|in sintesi|in conclusione|in definitiva|guardando al futuro)\b", re.I)),
+    ("F21 lineetta lunga", re.compile(r"—")),
+    ("F22 frequenza non documentata", re.compile(
+        r"\b(molti (dei nostri )?pazienti|sempre più pazienti|la maggior parte dei pazienti"
+        r"|la domanda (che ci fanno )?più (frequente|spesso)|ci chiedono spesso)\b", re.I)),
+]
+VISIBILE = re.compile(r"<(p|li|h[1-6]|figcaption|dd|dt|summary|button)\b[^>]*>(.*?)</\1>", re.S | re.I)
+
+for f in sorted(ROOT.rglob("*.html")):
+    rp = f.relative_to(ROOT).as_posix()
+    src = f.read_text(encoding="utf-8")
+    src = re.sub(r'<blockquote class="rev__q.*?</blockquote>', "", src, flags=re.S)
+    src = re.sub(r'<p class="pull[^"]*">.*?</p>', "", src, flags=re.S)
+    src = re.sub(r"<(script|style|template)\b.*?</\1>", "", src, flags=re.S)
+    for m in VISIBILE.finditer(src):
+        t = testo(m.group(2))
+        for nome, rx in SEGNI_IA:
+            k = rx.search(t)
+            if k:
+                problemi.append((rp, "testo", nome, k.group(0), t[:140]))
+
 ripetuti = {k: v for k, v in strutture.items()
             if len(v) > 2 and k not in ETICHETTE_STRUTTURALI}
 

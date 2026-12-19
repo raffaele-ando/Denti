@@ -88,7 +88,8 @@ with sync_playwright() as p:
     check("rata a 12 mesi", pg.inner_text("#calc-rata") == "292", f"({pg.inner_text('#calc-rata')})")
     pg.eval_on_selector("#calc-importo", "e=>{e.value=8000;e.dispatchEvent(new Event('input'))}")
     pg.wait_for_timeout(200)
-    check("oltre 5.000 € passa a tasso agevolato", "agevolato" in pg.inner_text("#calc-nota"))
+    # il calcolatore copre solo il tasso zero: il cursore si ferma a 5.000 €
+    check("il calcolatore si ferma a 5.000 €", pg.inner_text("#calc-rata") == "417", f"({pg.inner_text('#calc-rata')})")
 
     # form
     pg.locator("#form-preventivo").scroll_into_view_if_needed()

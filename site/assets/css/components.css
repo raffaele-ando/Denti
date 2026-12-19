@@ -1489,3 +1489,31 @@ body.hero-scuro .header:not(.is-stuck) .burger span::after { background: #FFFDF9
 .tcard--foto .tcard__link:focus-visible { outline: none; }
 .tcard--foto:focus-within { outline: 2px solid var(--brand-500); outline-offset: 3px; }
 .pagehero__mark { display: none; }
+
+/* Home: tre schede con immagine */
+.feats { display: grid; gap: var(--gutter); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 960px) { .feats { grid-template-columns: 1fr; max-width: 36rem; } }
+.feat { display: flex; flex-direction: column; border: 1px solid var(--line-soft); border-radius: var(--r-lg); overflow: hidden; background: var(--paper); }
+.feat__media { aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-2); }
+.feat__media img { width: 100%; height: 100%; object-fit: cover; }
+.feat__body { display: flex; flex-direction: column; gap: .6rem; padding: 1.4rem 1.5rem 1.6rem; flex: 1 1 auto; }
+.feat__body h3 { font-size: 1.35rem; }
+.feat__body p { font-size: var(--fs-sm); color: var(--muted); flex: 1 1 auto; }
+.feat__body .link-arrow { margin-top: .4rem; }
+.feat__tariffa { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: .1rem; padding: 1.4rem 1.6rem;
+  background: var(--paper-2); }
+.feat__row { display: flex; justify-content: space-between; gap: 1rem; padding: .62rem .9rem; background: var(--paper);
+  border: 1px solid var(--line-soft); border-radius: 10px; font-size: var(--fs-sm); color: var(--ink); }
+.feat__row + .feat__row { margin-top: .35rem; }
+.feat__row b { font-family: var(--serif); font-weight: 400; color: var(--accent-700); font-size: 1.05rem; white-space: nowrap; }
+.feat__more { margin-top: .6rem; text-align: center; font-size: var(--fs-xs); color: var(--muted-2); font-weight: 600; }
+
+.footer__fesr { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 2.5rem; padding: 1rem 1.25rem;
+  background: #fff; border-radius: 14px; color: var(--ink); text-decoration: none; font-size: var(--fs-xs); font-weight: 600; }
+.footer__fesr img { width: 15rem; height: auto; }
+.footer__fesr span { flex: 1 1 14rem; }
+.herofoto--wide img { aspect-ratio: 4 / 3; }
+.numlist { counter-reset: n; display: grid; gap: .8rem; padding: 0; list-style: none; }
+.numlist li { counter-increment: n; display: grid; grid-template-columns: 2rem 1fr; gap: .8rem; align-items: baseline; color: var(--ink-2, var(--ink)); }
+.numlist li::before { content: counter(n); width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand-050); color: var(--brand-700); font-weight: 700; font-size: var(--fs-xs); }

@@ -10,13 +10,15 @@ from componenti import (blocco_recensioni, striscia_team, prima_dopo,
                         blocco_convenzioni, mappa, tcard)
 
 
-def _pilastro(icona, titolo, testo, link, label, cls="", guida=False):
-    g = " card--lead" if guida else ""
-    return f'''<article class="card card--pillar card--hover{g}" data-reveal>
-  <div class="icon-box {cls}">{ico(icona)}</div>
-  <h3>{titolo}</h3>
-  <p>{testo}</p>
-  <div class="card__foot"><a class="link-arrow" href="{link}">{label} {ico('freccia')}</a></div>
+def _pilastro(media, titolo, testo, link, label):
+    """Scheda con un'immagine che mostra la cosa di cui il testo parla."""
+    return f'''<article class="feat" data-reveal>
+  <div class="feat__media">{media}</div>
+  <div class="feat__body">
+    <h3>{titolo}</h3>
+    <p>{testo}</p>
+    <a class="link-arrow" href="{link}">{label} {ico('freccia')}</a>
+  </div>
 </article>'''
 
 
@@ -55,9 +57,9 @@ def render():
         Uno studio dentistico<br>a Genova, con il <span class="accent-i">laboratorio</span><br>e la sala raggi in sede.
       </h1>
       <p class="lead mt-6" data-reveal style="--d:160ms">
-        Sette clinici, ognuno con la sua disciplina: implantologia, ortodonzia
-        invisibile, chirurgia orale, protesi, pedodonzia. Le cure si possono eseguire
-        anche in sedazione cosciente, e il tariffario è pubblicato per intero.
+        Cinque odontoiatri e due igienisti dentali per implantologia, ortodonzia
+        e Invisalign, chirurgia orale, protesi, conservativa, igiene e cure per i bambini.
+        Le cure si possono fare anche in sedazione cosciente.
       </p>
       <div class="hero__cta" data-reveal style="--d:240ms">
         <a class="btn btn--lg" href="{S['booking']}" target="_blank" rel="noopener">{ico('calendario')} Prenota la prima visita</a>
@@ -78,14 +80,13 @@ def render():
       </div>
       <div class="price-card">
         <div class="price-card__top">
-          <span class="price-card__label">Prima visita<br>e piano di cura</span>
+          <span class="price-card__label">Prima visita<br>e preventivo</span>
           <span class="price-card__val">110 €</span>
         </div>
         <ul>
-          <li>{ico('check')} Visita completa e diagnosi</li>
-          <li>{ico('check')} Radiografie in studio, se necessarie</li>
-          <li>{ico('check')} Piano di cura e preventivo scritto</li>
-          <li>{ico('check')} Tempi e alternative, messe nero su bianco</li>
+          <li>{ico('check')} Visita e diagnosi</li>
+          <li>{ico('check')} Piano di cura scritto</li>
+          <li>{ico('check')} Preventivo con le voci del tariffario</li>
         </ul>
       </div>
     </div>
@@ -95,9 +96,9 @@ def render():
     # ─────────────────────────────────────────────────────── BARRA NUMERI
     numeri = [
         ("4000", "+", "impianti osteointegrati inseriti dal 1999", False),
-        ("99.8", "%", "la percentuale di successo sulla casistica dello studio", False),
+        ("99.8", "%", "la percentuale di successo in implantologia dichiarata dallo studio", False),
         ("1997", "", "l'anno della laurea in Odontoiatria del Dott. Piccardo", True),
-        ("7", "", "clinici, ognuno con la sua disciplina", False),
+        ("36", "", "prestazioni con il prezzo pubblicato", False),
     ]
     celle = "".join(
         '''<div class="stat-bar__item" data-reveal style="--d:{d}ms">
@@ -111,45 +112,6 @@ def render():
     )
     out += f'<section class="stat-bar"><div class="wrap"><div class="stat-bar__grid">{celle}</div></div></section>'
 
-    # ───────────────────────────────────────────────────────── I PILASTRI
-    pilastri = (
-        _pilastro(
-            "calma", "Puoi fare qualunque cura in sedazione",
-            "Il Dott. Piccardo ha conseguito a Padova un master universitario di secondo livello "
-            "in sedazione ed emergenze in odontoiatria, e in quella stessa clinica universitaria "
-            "ha poi lavorato come sedazionista. Lo studio pratica la sedazione cosciente "
-            "inalatoria, quella endovenosa e la comunicazione ipnotica: tre strumenti diversi, "
-            "che si scelgono in base a quanto è forte l&rsquo;ansia e a quanto durerà l&rsquo;intervento.",
-            "trattamenti/paura-del-dentista.html", "Come funziona la sedazione", guida=True)
-        + _pilastro(
-            "euro", "Il tariffario è pubblico, voce per voce",
-            "Trentasei prestazioni sono pubblicate online con il loro costo, dalla prima visita "
-            "all&rsquo;impianto. Dopo la visita ricevi un piano di cura scritto, con le voci una per "
-            "una, i tempi previsti e le alternative possibili. L&rsquo;importo si può rateizzare a "
-            "tasso zero fino a cinquemila euro, e diciannove fra fondi e casse sanitarie sono "
-            "convenzionati con lo studio.",
-            "prezzi.html", "Apri il tariffario completo")
-        + _pilastro(
-            "scan", "Cominci e finisci nello stesso studio",
-            "La sala raggi ospita una TAC Cone Beam tridimensionale e uno scanner intraorale. Il "
-            "laboratorio odontotecnico, iscritto al Ministero della Salute, sta due porte più in "
-            "là e fresa le corone in zirconia mentre sei ancora in poltrona. Gli esami si fanno "
-            "qui e le protesi nascono qui, così le settimane di spedizione e di attesa restano "
-            "fuori dal conto.",
-            "studio.html", "Guarda com&rsquo;è fatto lo studio")
-    )
-    out += f'''
-<section class="section sec--1">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <span class="eyebrow">Perché qui</span>
-      <h2 class="mt-4">Come si lavora in questo studio</h2>
-      <p class="lead">Tre aspetti che valgono per tutte le cure, dalla seduta di igiene alla riabilitazione su impianti.</p>
-    </div>
-    <div class="g-feature" data-stagger="90">{pilastri}</div>
-  </div>
-</section>'''
-
     # ───────────────────────────────────────────── SELETTORE PER INTENZIONE
     tabs = "".join(
         f'<button class="intent__tab" role="tab" id="tab-{i}" aria-controls="pan-{i}" '
@@ -162,7 +124,7 @@ def render():
         pannelli += (f'<div class="intent__panel grid g3" role="tabpanel" id="pan-{i}" '
                      f'aria-labelledby="tab-{i}"{"" if i==0 else " hidden"}>{cards}</div>')
     out += f'''
-<section class="section bg-paper2">
+<section class="section">
   <div class="wrap">
     <div class="section-head" data-reveal>
       <span class="eyebrow">Trattamenti</span>
@@ -176,6 +138,44 @@ def render():
   </div>
 </section>'''
 
+    # ───────────────────────────────────────────────────────── I PILASTRI
+    estratto = "".join(
+        f'<div class="feat__row"><span>{n}</span><b>{v} €</b></div>'
+        for n, v in [("Prima visita e piano di cura", "110"), ("Igiene orale professionale", "100"),
+                     ("Otturazione media", "130"), ("Impianto dentale", "770")])
+    pilastri = (
+        _pilastro(
+            '<img src="assets/img/studio/sedazione.webp" width="438" height="540" loading="lazy" '
+            'alt="L\'apparecchio per la sedazione cosciente inalatoria dello studio, con le bombole di ossigeno e protossido">',
+            "Le cure si possono fare in sedazione",
+            "Inalatoria, endovenosa o con la comunicazione ipnotica. Il Dott. Piccardo ha un master "
+            "di secondo livello in sedazione ed emergenze all&rsquo;Università di Padova.",
+            "trattamenti/paura-del-dentista.html", "Come funziona la sedazione")
+        + _pilastro(
+            f'<div class="feat__tariffa" aria-hidden="true">{estratto}<div class="feat__more">e altre 32 voci</div></div>',
+            "Trentasei prestazioni con il prezzo pubblicato",
+            "Dopo la prima visita il piano di cura arriva scritto, voce per voce. Fino a 5.000 euro "
+            "si rateizza a tasso zero.",
+            "prezzi.html", "Apri il tariffario")
+        + _pilastro(
+            '<img src="assets/img/studio/sala-raggi-ampia.webp" width="720" height="362" loading="lazy" '
+            'alt="La sala raggi dello studio con la TAC Cone Beam e l\'ortopantomografo">',
+            "TAC e laboratorio nello stesso studio",
+            "La TAC tridimensionale si fa in sede, e le corone in zirconia si fresano nel laboratorio "
+            "odontotecnico interno.",
+            "studio.html", "Com&rsquo;è fatto lo studio")
+    )
+    out += f'''
+<section class="section bg-paper2">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Lo studio</span>
+      <h2 class="mt-4">Come si lavora in Via Maragliano</h2>
+    </div>
+    <div class="feats" data-stagger="90">{pilastri}</div>
+  </div>
+</section>'''
+
     # ────────────────────────────────────────────────────── BLOCCO PAURA
     out += f'''
 <section class="section bg-dark">
@@ -184,26 +184,20 @@ def render():
       {video(0, "M9EAyvsn49o", grande=True)}
     </div>
     <div data-reveal="right">
-      <span class="eyebrow">Odontofobia</span>
-      <h2 class="mt-4">Il livello di sedazione si stabilisce prima della seduta</h2>
-      <p class="lead mt-6">La paura del dentista nasce quasi sempre da qualcosa che è successo
-      davvero, spesso da bambini, e il corpo la ripropone appena riconosce il rumore del riunito
-      o l'odore dello studio. È una reazione automatica, e a una reazione automatica si risponde
-      con la farmacologia. Prima della seduta si valuta quanta ansia c'è e si sceglie insieme
-      <b style="color:#FFFDF9">quale sedazione usare</b>, fino al grado che preferisci.</p>
+      <span class="eyebrow">Paura del dentista</span>
+      <h2 class="mt-4">Le cure si possono fare in sedazione cosciente</h2>
+      <p class="lead mt-6">Durante la sedazione cosciente resti sveglio e collabori, con l'ansia
+      sotto controllo. Quale tecnica usare si decide con il Dott. Piccardo, in base alla cura da fare
+      e alla tua storia clinica.</p>
       <ul class="ticks mt-8">
-        <li>{ico('check')}<span><b style="color:#FFFDF9">Sedazione cosciente inalatoria.</b>
-        Una miscela personalizzata di ossigeno e protossido d'azoto, respirata da una mascherina
-        appoggiata sul naso. Resti sveglio e rispondi alle domande; alla fine bastano cinque minuti
-        di ossigeno puro per tornare a guidare.</span></li>
-        <li>{ico('check')}<span><b style="color:#FFFDF9">Sedazione endovenosa.</b>
-        Gestita direttamente dal Dott. Piccardo, senza appoggiarsi a un anestesista esterno.
-        Serve negli interventi lunghi, o nei pazienti in cui la sola inalatoria non basta.</span></li>
-        <li>{ico('check')}<span><b style="color:#FFFDF9">Comunicazione ipnotica.</b>
-        Diploma di Ipnologo conseguito al CIICS di Torino nel 2017. In molti casi abbassa l'ansia
-        prima ancora che serva somministrare qualcosa.</span></li>
+        <li>{ico('check')}<span>Inalatoria: una miscela di ossigeno e protossido d'azoto, respirata da
+        una mascherina appoggiata sul naso. È adatta alla maggior parte degli adulti e dei bambini.</span></li>
+        <li>{ico('check')}<span>Ansiolisi per bocca: una benzodiazepina presa prima della seduta, per
+        le procedure brevi.</span></li>
+        <li>{ico('check')}<span>Endovenosa: per gli interventi più impegnativi, con il monitoraggio dei
+        parametri vitali. Serve un accompagnatore.</span></li>
       </ul>
-      <div class="mt-8"><a class="btn" href="trattamenti/paura-del-dentista.html">{ico('calma')} Leggi come funziona la sedazione</a></div>
+      <div class="mt-8"><a class="btn" href="trattamenti/paura-del-dentista.html">{ico('calma')} Come funziona la sedazione</a></div>
       <figure class="quote-band mt-12">
         <p class="pull pull--i">«Ero terrorizzata al solo pensiero di andare dal dentista.
         Lui mi ha fatto passare completamente la paura, mai sentito dolore.»</p>
@@ -221,42 +215,9 @@ def render():
 
     # ───────────────────────────────────────────────────────── RECENSIONI
     out += blocco_recensioni(
-        0, limite=9,
-        titolo="310 persone hanno raccontato com'è andata",
-        occhiello="La parola ai pazienti")
-
-    # ────────────────────────────────────────────────────── PREZZI ESTRATTO
-    voci = [("Prima visita e piano di cura", "110"), ("Igiene orale professionale", "100"),
-            ("Otturazione media", "130"), ("Devitalizzazione, 1 canale", "160"),
-            ("Impianto dentale", "770"), ("Corona in zirconia", "770")]
-    righe = "".join(
-        f'<div class="tariff-row"><span class="tariff-row__n">{n}</span><span class="tariff-row__p">{p} €</span></div>'
-        for n, p in voci
-    )
-    out += f'''
-<section class="section">
-  <div class="wrap split">
-    <div data-reveal="left">
-      <span class="eyebrow">Prezzi</span>
-      <h2 class="mt-4">Il preventivo che ricevi è quello che paghi</h2>
-      <p class="lead mt-6">Dalla seduta di igiene alla riabilitazione su impianti. Dopo la prima
-      visita ricevi un preventivo scritto con il totale, e quel totale vale fino alla fine
-      della cura.</p>
-      <div class="ribbon mt-8">{ico('euro')}<span><b>Finanziamento a tasso 0</b> fino a 5.000 €, fino a 36 rate. Tasso agevolato oltre.</span></div>
-      <div class="mt-8 row gap-3">
-        <a class="btn" href="prezzi.html">Tariffario completo</a>
-        <a class="btn btn--ghost" href="prezzi.html#preventivo">Preventivo online gratuito</a>
-      </div>
-    </div>
-    <div data-reveal="right">
-      <div class="tariff-table">
-        <div class="tariff-cat">Le voci più richieste</div>
-        {righe}
-      </div>
-      <p class="xs muted mt-4">Prezzi in euro, IVA esente ai sensi dell'art. 10 DPR 633/72. Il preventivo personalizzato viene consegnato in forma scritta dopo la prima visita.</p>
-    </div>
-  </div>
-</section>'''
+        0, limite=6,
+        titolo="310 recensioni su Google",
+        occhiello="Recensioni")
 
     # ──────────────────────────────────────────────────────── CONVENZIONI
     out += blocco_convenzioni()
