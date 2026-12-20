@@ -134,8 +134,8 @@ with sync_playwright() as p:
     pg.close()
 
     # ── proposte di direzione ─────────────────────────────────────
-    for u, sel in [("proposte/index.html", ".pi-p"), ("proposte/luce.html", ".bl-cerchio"),
-                   ("proposte/scansione.html", ".cn-scheda"), ("proposte/sera.html", ".sr-voce")]:
+    for u, sel in [("proposte/index.html", ".pi-p"), ("proposte/mani.html", ".bm-persona"),
+                   ("proposte/genova.html", ".bg-tratt li"), ("proposte/calma.html", ".dc-faq")]:
         pg = b.new_page(viewport={"width": 1440, "height": 900})
         errori = []
         pg.on("pageerror", lambda e: errori.append(str(e)))

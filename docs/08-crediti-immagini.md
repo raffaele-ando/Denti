@@ -68,5 +68,25 @@ fotogramma della stessa scena.
 ## Caratteri delle proposte
 
 In `assets/fonts/p/`, da Google Fonts, tutti con licenza SIL Open Font
-License 1.1: Instrument Serif, Hanken Grotesk, IBM Plex Sans, IBM Plex Mono,
-Bodoni Moda, Jost. Sono serviti dal sito, senza richieste a Google.
+License 1.1: Newsreader, Hanken Grotesk, Schibsted Grotesk, Figtree. Sono serviti dal sito, senza richieste a Google.
+
+## Foto di riferimento delle proposte
+
+In `assets/img/rif/`, licenza Pexels (uso commerciale libero, attribuzione
+non obbligatoria). Servono a mostrare lo stile del servizio fotografico da
+fare in studio: non ritraggono lo studio né i suoi pazienti, e nelle pagine
+non sono presentate come tali.
+
+| File | Pagina Pexels |
+|---|---|
+| `assets/img/rif/articolatore.webp` | https://www.pexels.com/photo/6502633/ |
+| `assets/img/rif/mani-modello.webp` | https://www.pexels.com/photo/7788511/ |
+| `assets/img/rif/gesso.webp` | https://www.pexels.com/photo/16309612/ |
+| `assets/img/rif/stampa3d.webp` | https://www.pexels.com/photo/30874064/ |
+| `assets/img/rif/riposo.webp` | https://www.pexels.com/photo/3946829/ |
+| `assets/img/rif/colloquio.webp` | https://www.pexels.com/photo/4269360/ |
+| `assets/img/rif/sorriso.webp` | https://www.pexels.com/photo/3881161/ |
+| `assets/img/rif/chiacchiera.webp` | https://www.pexels.com/photo/3845983/ |
+| `assets/img/rif/porto.webp` | https://www.pexels.com/photo/15453262/ |
+| `assets/img/rif/vicolo-mare.webp` | https://www.pexels.com/photo/28585875/ |
+| `assets/img/rif/de-ferrari.webp` | https://www.pexels.com/photo/14983517/ |

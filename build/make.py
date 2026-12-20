@@ -183,7 +183,7 @@ def main():
         print(f"  {percorso:44s} {n/1024:7.1f} KB")
 
     # proposte di direzione: fuori dalla sitemap, noindex
-    for nome in ("luce", "scansione", "sera", "indice"):
+    for nome in ("mani", "genova", "calma", "indice"):
         html = getattr(proposte, nome)()
         nome = "index" if nome == "indice" else nome
         scrivi(f"proposte/{nome}.html", html)
